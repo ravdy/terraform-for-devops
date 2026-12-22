@@ -36,6 +36,6 @@ Look for successful initialization and valid configuration. The first download m
 
 ## Finish or reset
 
-Run `terraform destroy` from the exact local lab you used, inspect the proposed deletions and type `yes`. In M3 use `terraform destroy -var-file=qa.tfvars`. Confirm `terraform state list` is empty. M7 only uses a mock test, so skip destroy there. Do not remove state to fix an error. Keep the original directory until cleanup succeeds.
+Run `terraform destroy` from the exact local lab you used, inspect the proposed deletions and type `yes`. In M2 use `terraform destroy -var-file=qa.tfvars`. Confirm `terraform state list` is empty. M7 only uses a mock test, so skip destroy there. Do not remove state to fix an error. Keep the original directory until cleanup succeeds.
 
 To start again, return to the parent of the repository and repeat the clone command with a new destination such as `terraform-for-devops-retry` at the end. This preserves your earlier work. For a single lesson, compare main.tf with the matching solution after attempting the challenge. State, plans and generated files are private to each directory. Never commit them or real secrets.
