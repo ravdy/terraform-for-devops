@@ -8,3 +8,9 @@ crash*.log
 .env*
 *.pem
 .DS_Store
+*.tfbackend
+backend.tf
+*.tfvars.json
+*.tfplan.*
+*.backup
+backend.retired
