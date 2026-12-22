@@ -35,4 +35,4 @@ Use progressive reveals for the network path and state migration. Keep titles an
 
 ## Verification record
 
-2026-12-22 · macOS 26.3 Apple Silicon · Terraform 1.15.2 · AWS provider 6.75.0 · AWS CLI 2.34.45 installed. Fresh temporary configuration copies using a local provider mirror. All three roots formatted and validated. Four mock plan checks passed. Setup, status and startup scripts syntax checked. No live deployment was performed. Before recording, run a clean clone in an authorized disposable account. Verify SSO and permissions, EC2 boot, tag filters, IP access, S3 migration, locking, drift, move, import, rollback, full cleanup, costs and video playback. Linux, WSL, hosted Actions and optional extensions remain unverified. Record observed results and date here.
+[23 December 2026 live AWS rehearsal, fixes and cleanup evidence](AWS-REHEARSAL.md). Before recording, verify the console shots, learner sign-in flow, billing display and captions. Repeat the exercises in lecture order. Keep account identifiers and raw state out of footage.
