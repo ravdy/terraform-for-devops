@@ -4,6 +4,7 @@ mock_provider "aws" {
   }
 }
 variables {
+  launch     = false
   account_id = "123456789012"
   viewer     = "192.0.2.1/32"
   ami        = "ami-0123456789abcdef0"

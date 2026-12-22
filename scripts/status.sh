@@ -8,7 +8,7 @@ echo "Matched sandbox | us-east-1 | Project=TerraformCourse"
 filter=Name=tag:Project,Values=TerraformCourse
 for entry in vpcs:Vpcs subnets:Subnets internet-gateways:InternetGateways route-tables:RouteTables security-groups:SecurityGroups security-group-rules:SecurityGroupRules; do
  printf '%s ' "${entry%:*}"
- aws ec2 "describe-${entry%:*}" --filters "$filter" --query "length(${entry#*:})" --output text
+ aws ec2 "describe-${entry%:*}" --filters "$filter" --query "length(${entry#*:})" --output json
 done
 echo "Non-terminated instances (name, state, type)"
 aws ec2 describe-instances --filters "$filter" Name=instance-state-name,Values=pending,running,stopping,stopped,shutting-down --query 'Reservations[].Instances[].[Tags[?Key==`Name`].Value|[0],State.Name,InstanceType]' --output json

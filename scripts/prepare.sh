@@ -14,5 +14,5 @@ ami=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-a
 [[ "$ami" =~ ^ami-[0-9a-f]+$ ]]
 umask 077
 set -C
-printf 'viewer = "%s/32"\nami = "%s"\nlaunch = false\nname = "shop-dev"\n' "$ip" "$ami" > "$file"
+printf 'viewer = "%s/32"\nami    = "%s"\nlaunch = false\nname   = "shop-dev"\n' "$ip" "$ami" > "$file"
 echo "Account matched. Inputs prepared for us-east-1. Compute disabled."
