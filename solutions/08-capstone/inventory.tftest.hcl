@@ -5,7 +5,7 @@ run "qa_release" {
     error_message = "Deploy exactly api, web and worker in QA."
   }
   assert {
-    condition     = module.shop.ports == { api = 8080, web = 8081, worker = 9090 }
+    condition     = module.shop.ports == tomap({ api = 8080, web = 8081, worker = 9090 })
     error_message = "Check all three ports."
   }
 }

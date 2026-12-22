@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -eu
+set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 echo "Isolated copy $tmp"
