@@ -1,4 +1,4 @@
-# L25 · Import only a new disposable VPC
+# L26 · Import only a new disposable VPC
 
 Optional, no server or public IP. Use your existing training login and a separate directory, aws/import. Confirm VPC quota first. If you already see a VPC called course-import-only, stop. Do not use the storefront VPC or a default VPC.
 

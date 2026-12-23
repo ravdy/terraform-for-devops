@@ -1,4 +1,4 @@
-# AWS lab setup · lectures 01–04
+# AWS lab setup · lectures 02–05
 
 ## Budget first
 

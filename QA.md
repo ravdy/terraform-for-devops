@@ -12,22 +12,22 @@ Shared course standard v1.3. Each lecture's README row supplies the action and l
 
 | Lectures | Before shot | Execution | Matching after shot |
 |---|---|---|---|
-| 01–04 | Versions, profile status, budgets and filtered AWS inventory | Setup and preflight | Repeat versions, budget list, matched identity and unchanged resource counts |
-| 05–07 | Folder, provider list and VPC search | Init, validate and plan | Installed provider and no new VPC |
-| 08 | No tagged network in this clean account | Apply reviewed network plan | One VPC, two subnets, one gateway, no instances and clean plan |
-| 09–12 | Valid /32, zone map and current AWS routes | Reject unsafe input and inspect expressions | Same rules and routes, no mutation |
-| 13–16 | No server, disabled URL | Enable compute and apply | One running server, disk, reachable page and release text |
-| 17–19 | Local resource addresses, S3 search | Create backend resources | Exact bucket, versioning, encryption and public blocking. Application IDs unchanged |
-| 20–21 | Local IDs and empty state prefix | Migrate, observe lock, decline test change | Same IDs, state object, transient lock gone and clean plan |
-| 22–23 | Original Name and ID | Edit one tag, refresh, repair | Show drift before repair, then same ID and restored Name |
-| 24–25 | Rule address or unmanaged VPC | Move or import | Same AWS ID with new binding. Repeat VPC search after import lab cleanup |
-| 26–29 | Module values, AWS counts and green tests | Add output and break assertion | Two subnets, failure then green tests, unchanged inventory |
-| 30–32 | Git diff and job status | Run validation and review | Show job conclusion and unchanged cloud inventory |
-| 33–35 | Browser heading, server and network IDs | Replace and roll back | Re-read URL each time. Show release 1 → 2 → 1, replaced server and stable network |
-| 36 | Live inventory, volumes and state history | Teardown in dependency order | Empty course inventory, disk gone, S3 search empty and unrelated items untouched |
-| 37 | Completed review worksheet | Recap project | Display verified results and next challenge |
+| 02–05 | Versions, profile status, budgets and filtered AWS inventory | Setup and preflight | Repeat versions, budget list, matched identity and unchanged resource counts |
+| 06–08 | Folder, provider list and VPC search | Init, validate and plan | Installed provider and no new VPC |
+| 09 | No tagged network in this clean account | Apply reviewed network plan | One VPC, two subnets, one gateway, no instances and clean plan |
+| 10–13 | Valid /32, zone map and current AWS routes | Reject unsafe input and inspect expressions | Same rules and routes, no mutation |
+| 14–17 | No server, disabled URL | Enable compute and apply | One running server, disk, reachable page and release text |
+| 18–20 | Local resource addresses, S3 search | Create backend resources | Exact bucket, versioning, encryption and public blocking. Application IDs unchanged |
+| 21–22 | Local IDs and empty state prefix | Migrate, observe lock, decline test change | Same IDs, state object, transient lock gone and clean plan |
+| 23–24 | Original Name and ID | Edit one tag, refresh, repair | Show drift before repair, then same ID and restored Name |
+| 25–26 | Rule address or unmanaged VPC | Move or import | Same AWS ID with new binding. Repeat VPC search after import lab cleanup |
+| 27–30 | Module values, AWS counts and green tests | Add output and break assertion | Two subnets, failure then green tests, unchanged inventory |
+| 31–33 | Git diff and job status | Run validation and review | Show job conclusion and unchanged cloud inventory |
+| 34–36 | Browser heading, server and network IDs | Replace and roll back | Re-read URL each time. Show release 1 → 2 → 1, replaced server and stable network |
+| 37 | Live inventory, volumes and state history | Teardown in dependency order | Empty course inventory, disk gone, S3 search empty and unrelated items untouched |
+| 38 | Completed review worksheet | Recap project | Display verified results and next challenge |
 
-### Example narration for L15
+### Example narration for L16
 
 Before applying, let’s check the EC2 console. With our course tag selected, how many servers can you see? Now look at the plan. Which resource will Terraform add? After the apply, refresh the same filtered list. Compare the count with our starting point. A running instance is one check. Next, let's see whether the browser can reach the application.
 
