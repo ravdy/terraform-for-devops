@@ -123,6 +123,19 @@ brew tap hashicorp/tap
 brew install hashicorp/tap/terraform
 ```
 
+Is an older Terraform already on your Mac? Upgrade it:
+
+```bash
+brew update
+brew upgrade hashicorp/tap/terraform
+```
+
+If Homebrew answers `Refusing to load formula hashicorp/tap/terraform from untrusted tap`, tell it once that you [trust this formula](https://docs.brew.sh/Tap-Trust), and upgrade again:
+
+```bash
+brew trust --formula hashicorp/tap/terraform
+```
+
 **Terraform** on Windows, in PowerShell:
 
 ```powershell
