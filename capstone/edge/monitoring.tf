@@ -24,6 +24,17 @@ locals {
         Region         = "Global"
       }
     }
+    failed-orders = {
+      description = "An order failed too many times and needs a person"
+      namespace   = "AWS/SQS"
+      metric      = "ApproximateNumberOfMessagesVisible"
+      statistic   = "Maximum"
+      comparison  = "GreaterThanThreshold"
+      threshold   = 0
+      dimensions = {
+        QueueName = local.infra.orders.failed_queue.name
+      }
+    }
     database-disk-low = {
       description = "The database has less than 2 GB of free disk"
       namespace   = "AWS/RDS"
@@ -64,8 +75,8 @@ resource "aws_cloudwatch_dashboard" "this" {
     widgets = [
       for i, name in keys(local.alarms) : {
         type   = "metric"
-        x      = i * 8
-        y      = 0
+        x      = (i % 3) * 8
+        y      = floor(i / 3) * 6
         width  = 8
         height = 6
         properties = {

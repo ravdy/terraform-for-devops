@@ -31,6 +31,7 @@ module "web" {
   capacity           = var.web_capacity
   certificate_arn    = one(data.aws_acm_certificate.this[*].arn)
   cloudfront_only    = var.cloudfront_only
+  title              = "Store back office"
 }
 
 module "site_bucket" {
@@ -61,6 +62,21 @@ module "database" {
   multi_az                   = var.environment == "prod"
   backup_days                = var.environment == "prod" ? 30 : 7
   protect                    = var.environment == "prod"
+}
+
+module "receipts_bucket" {
+  source = "../modules/s3-bucket"
+
+  name_prefix   = "${local.name}-receipts-"
+  force_destroy = var.environment != "prod"
+}
+
+module "orders" {
+  source = "../modules/orders"
+
+  name            = local.name
+  shop_email      = var.shop_email
+  receipts_bucket = module.receipts_bucket
 }
 
 # A check warns when something is wrong, but never blocks the apply.

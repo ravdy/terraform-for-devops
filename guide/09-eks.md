@@ -4,7 +4,7 @@
 
 You create a Kubernetes cluster and connect to it with kubectl.
 
-**Code:** [capstone/modules/eks](../capstone/modules/eks) and [capstone/infra](../capstone/infra) · **Cost:** about $0.30 an hour, because `capstone/infra` also creates the web tier and the database
+**Code:** [capstone/modules/eks](../capstone/modules/eks) and [capstone/infra](../capstone/infra) · **Cost:** about $0.30 an hour, because `capstone/infra` also creates the web tier, the database and the order queue
 
 > New AWS accounts on the free plan can use only some services. Check that you can open EKS in the console before you start.
 

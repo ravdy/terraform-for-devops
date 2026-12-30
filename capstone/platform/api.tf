@@ -3,12 +3,17 @@ locals {
   api_labels  = { app = "store-api" }
 }
 
-# ---- Permission to read one secret
+# ---- Permission to read one secret and to send orders to one queue
 
-data "aws_iam_policy_document" "read_db_secret" {
+data "aws_iam_policy_document" "api" {
   statement {
     actions   = ["secretsmanager:GetSecretValue"]
     resources = [local.infra.database.secret_arn]
+  }
+
+  statement {
+    actions   = ["sqs:SendMessage"]
+    resources = [local.infra.orders.queue.arn]
   }
 }
 
@@ -20,7 +25,7 @@ module "api_identity" {
   name            = "tfcourse-${var.environment}-api"
   namespace       = "store"
   service_account = "store-api"
-  policy_json     = data.aws_iam_policy_document.read_db_secret.json
+  policy_json     = data.aws_iam_policy_document.api.json
 }
 
 # ---- Kubernetes objects
@@ -74,6 +79,8 @@ resource "kubernetes_deployment_v1" "api" {
               DB_PORT       = tostring(local.infra.database.port)
               DB_NAME       = local.infra.database.name
               DB_SECRET_ARN = local.infra.database.secret_arn
+
+              ORDERS_QUEUE_URL = local.infra.orders.queue.url
             }
 
             content {

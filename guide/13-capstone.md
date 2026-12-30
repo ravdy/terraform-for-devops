@@ -20,13 +20,13 @@ You deploy the complete system from an empty account, automate it, upgrade it an
 
 | Folder | What it holds | How often it changes |
 |---|---|---|
-| [modules](../capstone/modules) | Six building blocks: vpc, web, s3-bucket, eks, database, pod-identity | When you improve one |
+| [modules](../capstone/modules) | Seven building blocks: vpc, web, s3-bucket, eks, database, orders, pod-identity | When you improve one |
 | [bootstrap](../capstone/bootstrap) | The state bucket, and the roles for GitHub Actions | Once |
 | [domain](../capstone/domain) | The DNS zone and the certificate | Once, and you keep it |
-| [infra](../capstone/infra) | Network, web servers, bucket, cluster, database and image registry | Rarely |
+| [infra](../capstone/infra) | Network, back office servers, buckets, cluster, database, order queue and image registry | Rarely |
 | [platform](../capstone/platform) | Load balancer controller, the store app and its API | Often |
 | [edge](../capstone/edge) | CloudFront, firewall, alarms and alerts | Sometimes |
-| [app](../capstone/app) | The API's Python code and Dockerfile. This isn't Terraform. | Often |
+| [app](../capstone/app) | The order service's Python code and Dockerfile. This isn't Terraform. | Often |
 
 Each project has its own state. The `envs` folders hold the values for dev and prod.
 
@@ -60,19 +60,20 @@ done
 
 **Step 2. Domain.** Skip this if you kept it. Otherwise follow [lecture 12.1](12-domain-security-monitoring.md#121-give-the-app-a-real-name) and [lecture 12.2](12-domain-security-monitoring.md#122-get-a-free-certificate).
 
-**Step 3. Infrastructure.** Check that `capstone/infra/envs/dev.tfvars` has these four lines, with your own details. Add any that are missing:
+**Step 3. Infrastructure.** Check that `capstone/infra/envs/dev.tfvars` has these five lines, with your own details. Add any that are missing:
 
 ```hcl
 cluster_admin_arns = ["arn:aws:iam::111122223333:user/admin"]
 api_allowed_cidrs  = ["203.0.113.10/32"]
 domain_name        = "dev.example.com"
 cloudfront_only    = true
+shop_email         = "you@example.com"
 ```
 
 ```bash
 cd capstone/infra
 terraform init -backend-config=envs/dev.backend.hcl
-terraform plan -var-file=envs/dev.tfvars -out=dev.tfplan     # 65 to add
+terraform plan -var-file=envs/dev.tfvars -out=dev.tfplan     # 78 to add
 terraform apply dev.tfplan
 ```
 
@@ -113,7 +114,7 @@ terraform apply -var-file=envs/dev.tfvars
 terraform output urls
 ```
 
-Confirm the new email from SNS, then open both addresses.
+Confirm the two emails from SNS, one for orders and one for alarms. Then open both addresses, place an order in the store, and wait for the email about it.
 
 **To use kubectl** with the new cluster:
 

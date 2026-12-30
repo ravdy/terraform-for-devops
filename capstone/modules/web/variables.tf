@@ -8,6 +8,12 @@ variable "name" {
   }
 }
 
+variable "title" {
+  description = "Heading of the page. Leave null for a greeting with the name."
+  type        = string
+  default     = null
+}
+
 variable "vpc_id" {
   description = "VPC to deploy into"
   type        = string

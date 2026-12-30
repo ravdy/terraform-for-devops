@@ -2,9 +2,9 @@
 
 # Module 11: Database, secrets and images
 
-You add a PostgreSQL database that only the app can reach, and an app that you package yourself.
+You add a PostgreSQL database that only the app can reach, an order service that you package yourself, and a queue that turns each order into a receipt.
 
-**Code:** [modules/database](../capstone/modules/database), [infra](../capstone/infra), [platform](../capstone/platform) and [app](../capstone/app) · **Cost:** the dev database costs about $0.40 a day, and is already part of `capstone/infra`
+**Code:** [modules/database](../capstone/modules/database), [modules/orders](../capstone/modules/orders), [infra](../capstone/infra), [platform](../capstone/platform) and [app](../capstone/app) · **Cost:** the dev database costs about $0.40 a day, and is already part of `capstone/infra`. The queue, function and receipts cost almost nothing at this size.
 
 **Before you start:** `capstone/infra` and `capstone/platform` must be running. You also need [Docker](https://docs.docker.com/get-started/get-docker/) for lecture 11.4.
 
@@ -16,6 +16,10 @@ You add a PostgreSQL database that only the app can reach, and an app that you p
 - [11.4 Store your own container image](#114-store-your-own-container-image)
 - [11.5 Connect the app to the database](#115-connect-the-app-to-the-database)
 - [11.6 Back up and restore](#116-back-up-and-restore)
+- [11.7 Take orders with a queue](#117-take-orders-with-a-queue)
+- [11.8 Run code without servers](#118-run-code-without-servers)
+- [11.9 Connect the queue to the function](#119-connect-the-queue-to-the-function)
+- [11.10 Handle failed orders](#1110-handle-failed-orders)
 
 ## 11.1 A private home for the database
 
@@ -136,7 +140,7 @@ aws secretsmanager get-secret-value --secret-id SECRET_ARN --region us-east-1 \
 
 **New idea: container registry.** A private store for your images.
 
-The app in [capstone/app](../capstone/app) is one short Python file that counts visits and saves the count in the database. Its image goes to ECR. From [registry.tf](../capstone/infra/registry.tf):
+The app in [capstone/app](../capstone/app) is one short Python file, the **order service**. It lists products, and it saves orders in the database. Its image goes to ECR. From [registry.tf](../capstone/infra/registry.tf):
 
 ```hcl
 resource "aws_ecr_repository" "api" {
@@ -183,13 +187,18 @@ sequenceDiagram
   P->>D: Connect
 ```
 
-The pod may read one secret and nothing else. From [api.tf](../capstone/platform/api.tf):
+The pod may read one secret and add messages to one queue, and nothing else. You meet the queue in lecture 11.7. From [api.tf](../capstone/platform/api.tf):
 
 ```hcl
-data "aws_iam_policy_document" "read_db_secret" {
+data "aws_iam_policy_document" "api" {
   statement {
     actions   = ["secretsmanager:GetSecretValue"]
     resources = [local.infra.database.secret_arn]
+  }
+
+  statement {
+    actions   = ["sqs:SendMessage"]
+    resources = [local.infra.orders.queue.arn]
   }
 }
 ```
@@ -202,7 +211,7 @@ The Deployment tells the app where to look. Its environment variables hold the s
 
 The app asks for the password each time it connects, so a changed password needs no action from you.
 
-**Switch the API on.** Add this line to `capstone/platform/envs/dev.tfvars`:
+**Switch the order service on.** Add this line to `capstone/platform/envs/dev.tfvars`:
 
 ```hcl
 api_image_tag = "v1"
@@ -214,16 +223,16 @@ terraform apply -var-file=envs/dev.tfvars      # 7 to add
 terraform output store_url
 ```
 
-Open the store and refresh it. The number of visits goes up. Now prove that the number is in the database, by deleting the pods:
+Open the store and press **Buy**. You get an order number, and the line `Orders stored in the database` goes up by one. Now prove that the orders are in the database, by deleting the pods:
 
 ```bash
 kubectl delete pods -n store -l app=store-api
 kubectl get pods -n store
 ```
 
-Kubernetes starts new pods, and the count carries on.
+Kubernetes starts new pods. Refresh the page, and your orders are still counted.
 
-**If the number doesn't appear,** look at the app's log:
+**If the products don't appear,** look at the order service's log:
 
 ```bash
 kubectl logs -n store -l app=store-api
@@ -279,6 +288,229 @@ aws rds delete-db-instance --db-instance-identifier tfcourse-dev-restored \
 | `prevent_destroy`, in Terraform | Terraform only |
 | `deletion_protection`, in AWS | Everybody, including a person who clicks delete in the console |
 
+**Read more:** [Point-in-time recovery](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html) · [lifecycle](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle)
+
+## 11.7 Take orders with a queue
+
+**New idea: message queue.** A waiting line between two programs.
+
+If the order service wrote the receipt and sent the email itself, the customer would wait for all of it. If the email failed, the order would fail too. So it does only the part that can't wait, and puts the rest in a queue.
+
+```mermaid
+sequenceDiagram
+  participant C as Customer
+  participant O as Order service
+  participant D as PostgreSQL
+  participant Q as SQS queue
+  C->>O: Buy running shoes
+  O->>D: Save the order
+  O->>Q: Add a message
+  O-->>C: Your order number
+```
+
+The queue service on AWS is SQS. The queue is in a new module, [modules/orders](../capstone/modules/orders/main.tf):
+
+```hcl
+resource "aws_sqs_queue" "orders" {
+  name = "${var.name}-store-orders"
+
+  # While one function works on an order, nobody else can see it.
+  # AWS recommends at least six times the function's timeout.
+  visibility_timeout_seconds = 6 * local.timeout_seconds
+
+  redrive_policy = jsonencode({
+    deadLetterTargetArn = aws_sqs_queue.failed_orders.arn
+    maxReceiveCount     = var.max_attempts
+  })
+}
+```
+
+| Setting | Meaning |
+|---|---|
+| `visibility_timeout_seconds` | How long a message stays hidden while somebody works on it. Here it is 180 seconds. |
+| `redrive_policy` | Where a message goes after too many failed tries. Lecture 11.10 uses it. |
+
+A message holds only what the receipt needs, and no customer details:
+
+```json
+{"order_id": 1042, "product": "Running shoes", "quantity": 1, "total_cents": 6000}
+```
+
+[infra/main.tf](../capstone/infra/main.tf) calls the module, and gives it a private bucket for the receipts:
+
+```hcl
+module "receipts_bucket" {
+  source = "../modules/s3-bucket"
+
+  name_prefix   = "${local.name}-receipts-"
+  force_destroy = var.environment != "prod"
+}
+
+module "orders" {
+  source = "../modules/orders"
+
+  name            = local.name
+  shop_email      = var.shop_email
+  receipts_bucket = module.receipts_bucket
+}
+```
+
+**See it.** If you deployed the finished `infra`, the queue is already there:
+
+```bash
+cd capstone/infra       # from the top of the repository
+terraform output orders
+```
+
+**Read more:** [aws_sqs_queue](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/sqs_queue) · [Visibility timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html)
+
+## 11.8 Run code without servers
+
+**New idea: serverless function.** Code that runs only when something happens.
+
+AWS Lambda runs a function for you. There is no server to look after, and you pay only while it runs. Ours is [receipt.py](../capstone/modules/orders/src/receipt.py). For each order it writes a small receipt to S3, and publishes a message to SNS, which emails the shop team.
+
+**Terraform makes the zip file** that Lambda needs:
+
+```hcl
+data "archive_file" "function" {
+  type        = "zip"
+  source_file = "${path.module}/src/receipt.py"
+  output_path = "${path.module}/build/receipt.zip"
+}
+```
+
+**The function:**
+
+```hcl
+resource "aws_lambda_function" "receipts" {
+  function_name    = local.function_name
+  role             = aws_iam_role.function.arn
+  runtime          = "python3.13"
+  handler          = "receipt.handler"
+  architectures    = ["arm64"]
+  timeout          = local.timeout_seconds
+  filename         = data.archive_file.function.output_path
+  source_code_hash = data.archive_file.function.output_base64sha256
+```
+
+| Setting | Meaning |
+|---|---|
+| `handler` | The file and the function to call: `handler` in `receipt.py` |
+| `timeout` | Stop after this many seconds. Here it is 30. |
+| `source_code_hash` | A fingerprint of the code. When the code changes, Terraform updates the function. |
+
+**Its role allows four things only:** read this queue, write under `receipts/` in this bucket, publish to this topic, and write its own log. For example:
+
+```hcl
+  statement {
+    actions   = ["s3:PutObject"]
+    resources = ["${var.receipts_bucket.arn}/receipts/*"]
+  }
+```
+
+**Get the emails.** Add your own address to `capstone/infra/envs/dev.tfvars`:
+
+```hcl
+shop_email = "you@example.com"
+```
+
+```bash
+cd capstone/infra       # from the top of the repository
+terraform init -backend-config=envs/dev.backend.hcl
+terraform apply -var-file=envs/dev.tfvars
+```
+
+Then click the link in the email from AWS to confirm. Until you do, no order emails arrive.
+
+**Read more:** [aws_lambda_function](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lambda_function) · [archive_file](https://registry.terraform.io/providers/hashicorp/archive/latest/docs/data-sources/file) · [What is Lambda?](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html)
+
+## 11.9 Connect the queue to the function
+
+**New idea: event source mapping.** The link that makes Lambda read a queue.
+
+You never call the function yourself. Lambda watches the queue, and calls the function when an order arrives:
+
+```hcl
+resource "aws_lambda_event_source_mapping" "orders" {
+  event_source_arn = aws_sqs_queue.orders.arn
+  function_name    = aws_lambda_function.receipts.arn
+  batch_size       = 10
+
+  # If one order in a batch fails, only that one is tried again.
+  function_response_types = ["ReportBatchItemFailures"]
+
+  # The function needs its permissions before it can read the queue.
+  depends_on = [aws_iam_role_policy.function]
+}
+```
+
+Lambda can hand over up to ten orders at once. The function answers with a list of the ones that failed, and only those go back to the queue.
+
+> **SQS can deliver a message more than once.** So the receipt's file name is the order number. If the same order arrives twice, the second receipt replaces the first. The shop team may then get two emails.
+
+**Follow one order.** Press **Buy** in the store, then:
+
+```bash
+cd capstone/infra       # from the top of the repository
+BUCKET=$(terraform output -json orders | python3 -c 'import json,sys; print(json.load(sys.stdin)["receipts_bucket"])')
+aws s3 ls "s3://$BUCKET/receipts/"
+aws s3 cp "s3://$BUCKET/receipts/1001.json" -      # use one of the names from the list
+aws logs tail /aws/lambda/tfcourse-dev-receipts --since 10m --region us-east-1
+```
+
+If you don't have Python, run `terraform output orders` and copy the bucket's name. On Windows, put `MSYS_NO_PATHCONV=1` in front of the last command.
+
+**Read more:** [aws_lambda_event_source_mapping](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lambda_event_source_mapping) · [Lambda with SQS](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html)
+
+## 11.10 Handle failed orders
+
+**New idea: dead-letter queue.** A place for messages that keep failing.
+
+Without one, a broken order would come back again and again. After three failed tries, SQS moves it to a second queue, where it waits up to 14 days for a person:
+
+```hcl
+resource "aws_sqs_queue" "failed_orders" {
+  name                      = "${var.name}-store-orders-failed"
+  message_retention_seconds = 14 * 24 * 60 * 60 # 14 days, the longest that SQS allows
+}
+```
+
+**Break it on purpose.** Send a message that isn't an order:
+
+```bash
+cd capstone/infra       # from the top of the repository
+terraform output orders
+aws sqs send-message --queue-url QUEUE_URL --message-body "not an order" --region us-east-1
+```
+
+Use the `url` under `queue`. The function fails, the message stays hidden for three minutes, and then it is tried again. After about ten minutes it is in the failed queue. Read it there, with the `url` under `failed_queue`:
+
+```bash
+aws sqs receive-message --queue-url FAILED_QUEUE_URL --visibility-timeout 0 --region us-east-1
+```
+
+**What to do with failed orders**
+
+| The reason | Do this |
+|---|---|
+| A bug or an outage, and you have fixed it | Send the orders back to be tried again |
+| The message is broken, like ours | Delete it |
+
+Send everything back, with the `arn` under `failed_queue`:
+
+```bash
+aws sqs start-message-move-task --source-arn FAILED_QUEUE_ARN --region us-east-1
+```
+
+Delete **everything** in the failed queue. You can't undo this:
+
+```bash
+aws sqs purge-queue --queue-url FAILED_QUEUE_URL --region us-east-1
+```
+
+In module 12 you add an alarm that emails you when this queue isn't empty.
+
 **If you are stopping here,** destroy `platform`, then `infra`. Also delete the `api_image_tag` line from `platform/envs/dev.tfvars`, because the registry and its image go too.
 
 ```bash
@@ -288,7 +520,7 @@ cd ../infra
 terraform destroy -var-file=envs/dev.tfvars
 ```
 
-**Read more:** [Point-in-time recovery](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html) · [lifecycle](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle)
+**Read more:** [Dead-letter queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)
 
 ---
 

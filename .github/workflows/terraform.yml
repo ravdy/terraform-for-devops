@@ -28,7 +28,7 @@ jobs:
       - run: terraform fmt -check -recursive
       - name: Test the modules
         run: |
-          for m in vpc s3-bucket; do
+          for m in vpc s3-bucket orders; do
             terraform -chdir=capstone/modules/$m init -backend=false
             terraform -chdir=capstone/modules/$m test
           done

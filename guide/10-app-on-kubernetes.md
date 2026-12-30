@@ -261,7 +261,7 @@ terraform apply -var-file=envs/dev.tfvars      # 15 to add
 terraform output store_url
 ```
 
-Open the URL, and you should see **Hello from EKS**. A new load balancer can take a few minutes before its name works everywhere.
+Open the URL, and you should see **Hello from EKS**. The product list stays empty until you add the order service in module 11. A new load balancer can take a few minutes before its name works everywhere.
 
 ```bash
 kubectl get pods,service,ingress -n store

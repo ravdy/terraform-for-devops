@@ -86,6 +86,7 @@ terraform plan -var-file=envs/prod.tfvars
 | `aws sts get-caller-identity` | Shows which account and user you are | [2.2](02-first-resource.md#22-prepare-your-aws-account) |
 | `aws s3 ls` | Lists your buckets | [2.4](02-first-resource.md#24-init-plan-and-apply) |
 | `aws eks update-kubeconfig --name tfcourse-dev --region us-east-1` | Connects kubectl to the cluster | [9.5](09-eks.md#95-connect-with-kubectl) |
+| `aws sqs start-message-move-task --source-arn ARN` | Sends failed orders back to be tried again | [11.10](11-database-secrets-images.md#1110-handle-failed-orders) |
 | `aws logs tail LOG_GROUP --since 1h` | Shows recent log lines | [12.6](12-domain-security-monitoring.md#126-see-what-is-happening) |
 | `aws cloudfront create-invalidation --distribution-id ID --paths "/*"` | Clears the cache | [12.4](12-domain-security-monitoring.md#124-serve-users-faster) |
 
@@ -97,5 +98,5 @@ terraform plan -var-file=envs/prod.tfvars
 | `kubectl get pods -n store` | Lists the app's pods | [10.6](10-app-on-kubernetes.md#106-open-it-to-the-internet) |
 | `kubectl get pods,service,ingress -n store` | Lists everything the app uses | [10.6](10-app-on-kubernetes.md#106-open-it-to-the-internet) |
 | `kubectl describe pod POD_NAME -n store` | Shows why a pod doesn't start | [10.6](10-app-on-kubernetes.md#106-open-it-to-the-internet) |
-| `kubectl logs -n store -l app=store-api` | Shows the API's log | [11.5](11-database-secrets-images.md#115-connect-the-app-to-the-database) |
+| `kubectl logs -n store -l app=store-api` | Shows the order service's log | [11.5](11-database-secrets-images.md#115-connect-the-app-to-the-database) |
 | `kubectl rollout status deployment/store -n store` | Waits for a new version | [10.6](10-app-on-kubernetes.md#106-open-it-to-the-internet) |

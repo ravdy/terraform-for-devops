@@ -91,3 +91,9 @@ variable "cloudfront_only" {
   type        = bool
   default     = false
 }
+
+variable "shop_email" {
+  description = "The shop team's address. It gets an email for every order. Leave null for no email."
+  type        = string
+  default     = null
+}

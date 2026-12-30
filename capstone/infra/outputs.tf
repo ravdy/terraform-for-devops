@@ -45,3 +45,13 @@ output "api_repository_url" {
   description = "Push the app's image here"
   value       = aws_ecr_repository.api.repository_url
 }
+
+output "orders" {
+  description = "The order queue, the failed orders and the receipts"
+  value = {
+    queue           = module.orders.queue
+    failed_queue    = module.orders.failed_queue
+    function_name   = module.orders.function_name
+    receipts_bucket = module.receipts_bucket.name
+  }
+}

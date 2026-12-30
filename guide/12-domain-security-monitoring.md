@@ -187,7 +187,7 @@ CloudFront keeps copies of your pages in many places around the world. From [edg
 | Requests | Rule | Why |
 |---|---|---|
 | Pages | Cached | They are the same for everybody |
-| `/api/*` | Never cached | The visit count changes all the time |
+| `/api/*` | Never cached | An order must reach the order service every time |
 
 **Before you cache something, ask:** is it the same for everybody? If it isn't, don't cache it.
 
@@ -196,7 +196,7 @@ CloudFront keeps copies of your pages in many places around the world. From [edg
 ```bash
 cd capstone/edge        # from the top of the repository
 terraform init -backend-config=envs/dev.backend.hcl
-terraform apply -var-file=envs/dev.tfvars      # 13 to add
+terraform apply -var-file=envs/dev.tfvars      # 14 to add
 terraform output urls
 ```
 
@@ -271,6 +271,7 @@ CloudWatch collects **metrics** (numbers over time) and **logs** (text that prog
 |---|---|
 | `tfcourse-dev-web-unhealthy-servers` | A web server fails its health check |
 | `tfcourse-dev-store-errors` | More than 5% of the store's requests fail |
+| `tfcourse-dev-failed-orders` | An order failed three times and needs a person. See [lecture 11.10](11-database-secrets-images.md#1110-handle-failed-orders). |
 | `tfcourse-dev-database-disk-low` | The database has less than 2 GB of free disk |
 
 ```hcl

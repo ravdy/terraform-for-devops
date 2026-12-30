@@ -19,18 +19,25 @@ By the end of the course you will have built this on AWS, and all of it as code:
 
 ```mermaid
 flowchart TB
-  user([Visitors]) --> cf["CloudFront + WAF<br/>your domain, HTTPS"]
-  subgraph vpc["VPC"]
-    alb1["Load balancer"] --> ec2["EC2 web servers<br/>Auto Scaling group"]
-    alb2["Load balancer<br/>made by Kubernetes"] --> eks["Store app and API<br/>on EKS"]
-    eks --> rds[("PostgreSQL<br/>no route to the internet")]
+  user([Customers]) --> cf["Route 53, WAF and CloudFront<br/>your domain, firewall, HTTPS"]
+  subgraph vpc["VPC, your private network"]
+    alb1["Load balancer"] --> pages["Store pages<br/>pods on EKS"]
+    alb1 --> api["Order service<br/>pods on EKS"]
+    alb2["Load balancer"] --> ec2["Back office<br/>EC2 servers, Auto Scaling"]
+    api --> rds[("PostgreSQL<br/>no route to the internet")]
+  end
+  subgraph proc["Order processing"]
+    sqs["SQS<br/>order queue"] --> fn["Lambda<br/>writes the receipt"]
+    sqs -. after 3 failed tries .-> dlq["Failed orders"]
+    fn --> s3["S3<br/>receipts"]
+    fn --> sns["SNS<br/>email to the shop team"]
   end
   cf --> alb1
   cf --> alb2
-  s3["S3 bucket<br/>web pages"] --> eks
-  ecr["ECR<br/>container image"] --> eks
-  sm["Secrets Manager<br/>database password"] --> eks
+  api --> sqs
 ```
+
+It is an online store. A customer orders a product, the order service saves the order in the database and puts it in a queue, and a function then writes the receipt and tells the shop team.
 
 | Modules | What you do |
 |---|---|
@@ -38,7 +45,7 @@ flowchart TB
 | 5 and 6 | Build a network and a load-balanced group of servers |
 | 7 and 8 | Turn them into reusable modules, then add environments and tests |
 | 9 and 10 | Create a Kubernetes cluster and run an app on it |
-| 11 and 12 | Add a database, secrets, your own image, a domain, a firewall and alerts |
+| 11 and 12 | Add a database, secrets, your own image, an order queue, a domain, a firewall and alerts |
 | 13 | Deploy everything from an empty account, automate it, and remove it |
 
 You need a computer you can install software on, an AWS account used only for learning, and some comfort with typing commands. You don't need to know Terraform or Kubernetes.

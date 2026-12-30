@@ -2,7 +2,7 @@
 
 The code and reference guide for the course. Each lecture has its own section in the guide, with the explanation in short form, the commands to copy, the code, and links to the official documentation.
 
-By the end you will have built a complete AWS setup as code: a VPC, load-balanced EC2 servers, S3, a Kubernetes cluster on EKS, a PostgreSQL database, a domain with HTTPS, a firewall, monitoring and a deployment pipeline.
+By the end you will have built the infrastructure of an online store on AWS, all of it as code: a VPC, load-balanced EC2 servers, S3, a Kubernetes cluster on EKS, a PostgreSQL database, an order queue with a Lambda function, a domain with HTTPS, a firewall, monitoring and a deployment pipeline.
 
 **New here?** Start with [lecture 2.1, Install the tools](guide/02-first-resource.md#21-install-the-tools).
 **Looking for a command?** See the [command reference](guide/command-reference.md).
@@ -99,6 +99,10 @@ By the end you will have built a complete AWS setup as code: a VPC, load-balance
 - [11.4 Store your own container image](guide/11-database-secrets-images.md#114-store-your-own-container-image)
 - [11.5 Connect the app to the database](guide/11-database-secrets-images.md#115-connect-the-app-to-the-database)
 - [11.6 Back up and restore](guide/11-database-secrets-images.md#116-back-up-and-restore)
+- [11.7 Take orders with a queue](guide/11-database-secrets-images.md#117-take-orders-with-a-queue)
+- [11.8 Run code without servers](guide/11-database-secrets-images.md#118-run-code-without-servers)
+- [11.9 Connect the queue to the function](guide/11-database-secrets-images.md#119-connect-the-queue-to-the-function)
+- [11.10 Handle failed orders](guide/11-database-secrets-images.md#1110-handle-failed-orders)
 
 ### [Module 12: Domain, security and monitoring](guide/12-domain-security-monitoring.md)
 
@@ -149,7 +153,7 @@ On Windows, run the `bash` commands in Git Bash.
 | Module 3: one server | $0.02 | `terraform destroy` |
 | Module 5: network | $0.05 | `terraform destroy` |
 | Modules 6 and 7: web tier | $0.10 | `terraform destroy` |
-| Modules 9 to 11: `infra` and `platform` | $0.33 | [Platform first, then infra](guide/11-database-secrets-images.md#116-back-up-and-restore) |
+| Modules 9 to 11: `infra` and `platform` | $0.33 | [Platform first, then infra](guide/11-database-secrets-images.md#1110-handle-failed-orders) |
 | Modules 12 and 13: everything | $0.36, or $8.50 a day | [Edge, platform, infra](guide/13-capstone.md#135-tear-it-all-down-and-what-comes-next) |
 
 These are estimates for us-east-1, based on prices from December 2026. Data transfer and usage charges add a little. A domain name, a DNS zone ($0.50 a month) and a stored secret ($0.40 a month) are extra.
@@ -165,7 +169,7 @@ These are estimates for us-east-1, based on prices from December 2026. Data tran
 | [labs/05-network](labs/05-network) | 5 | VPC, subnets, NAT gateway and route tables |
 | [labs/06-web-tier](labs/06-web-tier) | 6 | Lab 05 plus a load balancer and an Auto Scaling group |
 | [labs/07-modules](labs/07-modules) | 7 | The network, web tier and bucket, joined from modules |
-| [capstone](capstone) | 7 to 13 | The complete project: modules, dev and prod, EKS, database, domain and pipeline |
+| [capstone](capstone) | 7 to 13 | The complete project: modules, dev and prod, EKS, database, order queue, domain and pipeline |
 | [.github/workflows](.github/workflows) | 13 | The deployment pipeline |
 
 ## Before you use this for real work
@@ -173,7 +177,8 @@ These are estimates for us-east-1, based on prices from December 2026. Data tran
 This is teaching code. It is checked with `terraform validate` and module tests, but it has not yet been applied to a real AWS account from start to finish. Read every plan before you apply it.
 
 - The GitHub apply role has administrator access. Use it in a training account only.
-- The API signs in to PostgreSQL as the database administrator. Create a user with fewer rights for real use.
+- The store has no sign-in and takes no payment. Anybody who can open it can place an order, and each order sends an email. The back office is only a placeholder page, and it has no sign-in either.
+- The order service signs in to PostgreSQL as the database administrator. Create a user with fewer rights for real use.
 - `cloudfront_only` allows the addresses that all CloudFront customers share. A secret header would be stricter.
 - The sample app uses moving image tags. Use an exact version or digest in production.
 - The `domain` and `edge` projects work in us-east-1 only, because CloudFront needs its certificate and firewall there.
