@@ -4,6 +4,10 @@ The code and reference guide for the course. Each lecture has its own section in
 
 By the end you will have built the infrastructure of an online store on AWS, all of it as code: a VPC, load-balanced EC2 servers, S3, a Kubernetes cluster on EKS, a PostgreSQL database, an order queue with a Lambda function, a domain with HTTPS, a firewall, monitoring and a deployment pipeline.
 
+![Architecture of the online store. Customers reach CloudFront through Route 53 and WAF. CloudFront sends them to two load balancers in the VPC: one for the store on EKS, one for the back office on EC2. The order service saves orders in an RDS database and puts them in an SQS queue. A Lambda function then writes a receipt to S3 and sends an email through SNS.](guide/images/online-store-architecture.png)
+
+[Lecture 13.1](guide/13-capstone.md#131-the-whole-system) follows one order through this picture, step by step.
+
 **New here?** Start with [lecture 2.1, Install the tools](guide/02-first-resource.md#21-install-the-tools).
 **Looking for a command?** See the [command reference](guide/command-reference.md).
 **Something went wrong?** See [common errors](guide/08-environments-and-quality.md#85-when-things-go-wrong).

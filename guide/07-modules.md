@@ -183,7 +183,7 @@ Open the URL after a few minutes. Then clean up:
 terraform destroy
 ```
 
-The capstone joins the same modules in [capstone/infra/main.tf](../capstone/infra/main.tf), and adds a cluster and a database.
+The capstone joins the same modules in [capstone/infra/main.tf](../capstone/infra/main.tf), and adds a cluster, a database and an order queue.
 
 - Keep it flat. The root module calls each module and passes the values between them.
 - `Module not installed` means that you need to run `terraform init` again.

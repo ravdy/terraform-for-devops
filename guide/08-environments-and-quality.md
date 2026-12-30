@@ -24,7 +24,8 @@ Both environments use the same code. Only the files in [capstone/infra/envs](../
 |---|---|---|
 | Zones | 2 | 3 |
 | NAT gateways | 1, shared | 1 in each zone |
-| Web servers | 2 to 4 | 3 to 9 |
+| Back office servers | 2 to 4 | 3 to 9 |
+| Database standby copy | No | Yes |
 | Address range | `10.0.0.0/16` | `10.1.0.0/16` |
 | State file | `dev/infra.tfstate` | `prod/infra.tfstate` |
 
@@ -46,7 +47,7 @@ terraform init -backend-config=envs/dev.backend.hcl
 terraform plan -var-file=envs/dev.tfvars
 ```
 
-**Don't apply yet.** This project also creates the Kubernetes cluster and the database, which come in modules 9 and 11.
+**Don't apply yet.** This project also creates the Kubernetes cluster, the database and the order queue, which come in modules 9 and 11.
 
 **Switch to prod**
 

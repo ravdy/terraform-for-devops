@@ -18,13 +18,37 @@ You deploy the complete system from an empty account, automate it, upgrade it an
 
 **New idea: repository structure.** Organizing code by how often it changes.
 
+This is the finished store:
+
+![Architecture of the online store. Customers reach CloudFront through Route 53 and WAF. CloudFront sends them to two load balancers in the VPC: one for the store on EKS, one for the back office on EC2. The order service saves orders in an RDS database and puts them in an SQS queue. A Lambda function then writes a receipt to S3 and sends an email through SNS.](images/online-store-architecture.png)
+
+**Follow one order.** The numbers match the picture:
+
+| Step | What happens | Where you built it |
+|---|---|---|
+| 1 | The customer opens the store's address. Route 53 turns the name into an address on AWS. | [12.1](12-domain-security-monitoring.md#121-give-the-app-a-real-name) |
+| 2 | The firewall, WAF, checks the request and blocks common attacks. | [12.5](12-domain-security-monitoring.md#125-block-common-attacks) |
+| 3 | CloudFront answers over HTTPS. If it has a copy of the page, it sends it straight away. | [12.4](12-domain-security-monitoring.md#124-serve-users-faster) |
+| 4 | Everything else goes to the store's load balancer, in the public subnets. | [10.6](10-app-on-kubernetes.md#106-open-it-to-the-internet) |
+| 5 | On the cluster, one group of pods serves the store pages, and another runs the order service. | [10.5](10-app-on-kubernetes.md#105-deploy-the-app), [11.5](11-database-secrets-images.md#115-connect-the-app-to-the-database) |
+| 6 | The order service saves the order in the database. The database has no route to the internet. | [11.2](11-database-secrets-images.md#112-create-a-postgresql-database) |
+| 7 | It also puts the order in a queue, and the customer gets an answer without waiting for the receipt. | [11.7](11-database-secrets-images.md#117-take-orders-with-a-queue) |
+| 8 | The queue hands the order to a Lambda function. After three failed tries, the order moves to the failed orders queue. | [11.9](11-database-secrets-images.md#119-connect-the-queue-to-the-function), [11.10](11-database-secrets-images.md#1110-handle-failed-orders) |
+| 9 | The function saves the receipt in S3 and sends the shop team an email through SNS. | [11.8](11-database-secrets-images.md#118-run-code-without-servers) |
+
+Staff use the other path, on the right of the network: CloudFront, a second load balancer, and the back office on [EC2 servers with Auto Scaling](06-web-tier.md). In the code, the back office is called `web`.
+
+WAF is drawn before CloudFront because it checks each request first. In AWS, you attach it to CloudFront. The standby copy of the database exists only in production.
+
+**How the code is organized**
+
 | Folder | What it holds | How often it changes |
 |---|---|---|
 | [modules](../capstone/modules) | Seven building blocks: vpc, web, s3-bucket, eks, database, orders, pod-identity | When you improve one |
 | [bootstrap](../capstone/bootstrap) | The state bucket, and the roles for GitHub Actions | Once |
 | [domain](../capstone/domain) | The DNS zone and the certificate | Once, and you keep it |
 | [infra](../capstone/infra) | Network, back office servers, buckets, cluster, database, order queue and image registry | Rarely |
-| [platform](../capstone/platform) | Load balancer controller, the store app and its API | Often |
+| [platform](../capstone/platform) | Load balancer controller, store pages and order service | Often |
 | [edge](../capstone/edge) | CloudFront, firewall, alarms and alerts | Sometimes |
 | [app](../capstone/app) | The order service's Python code and Dockerfile. This isn't Terraform. | Often |
 
@@ -199,11 +223,11 @@ If you used the state bucket from module 4, this folder has no state yet, so it 
 
 > On a free GitHub plan, required reviewers work only in public repositories. In a private one, every merge that changes infra applies without waiting.
 
-**Step 5. Try it.** Change the web tier's `max` from 4 to 5 in `capstone/infra/envs/dev.tfvars`, and open a pull request:
+**Step 5. Try it.** Change the back office's `max`, under `web_capacity`, from 4 to 5 in `capstone/infra/envs/dev.tfvars`, and open a pull request:
 
 ```bash
 git switch -c more-web-servers
-git commit -am "Allow five web servers"
+git commit -am "Allow five back office servers"
 git push -u origin more-web-servers
 gh pr create --fill
 ```
@@ -311,9 +335,12 @@ aws ec2 describe-nat-gateways --region us-east-1 \
   --filter "Name=state,Values=available" --query "NatGateways[].NatGatewayId" --output text
 aws rds describe-db-instances --region us-east-1 --query "DBInstances[].DBInstanceIdentifier" --output text
 aws eks list-clusters --region us-east-1 --query "clusters" --output text
+aws sqs list-queues --region us-east-1 --queue-name-prefix tfcourse --query "QueueUrls" --output text
+aws lambda list-functions --region us-east-1 \
+  --query "Functions[?starts_with(FunctionName, 'tfcourse')].FunctionName" --output text
 ```
 
-No output means that nothing was found. Look at your bill the next day too.
+No output, or `None`, means that nothing was found. Look at your bill the next day too.
 
 **What to do next**
 

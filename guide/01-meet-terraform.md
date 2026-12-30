@@ -17,27 +17,9 @@ This module explains what Terraform is and what happens at each stage. There is 
 
 By the end of the course you will have built this on AWS, and all of it as code:
 
-```mermaid
-flowchart TB
-  user([Customers]) --> cf["Route 53, WAF and CloudFront<br/>your domain, firewall, HTTPS"]
-  subgraph vpc["VPC, your private network"]
-    alb1["Load balancer"] --> pages["Store pages<br/>pods on EKS"]
-    alb1 --> api["Order service<br/>pods on EKS"]
-    alb2["Load balancer"] --> ec2["Back office<br/>EC2 servers, Auto Scaling"]
-    api --> rds[("PostgreSQL<br/>no route to the internet")]
-  end
-  subgraph proc["Order processing"]
-    sqs["SQS<br/>order queue"] --> fn["Lambda<br/>writes the receipt"]
-    sqs -. after 3 failed tries .-> dlq["Failed orders"]
-    fn --> s3["S3<br/>receipts"]
-    fn --> sns["SNS<br/>email to the shop team"]
-  end
-  cf --> alb1
-  cf --> alb2
-  api --> sqs
-```
+![Architecture of the online store. Customers reach CloudFront through Route 53 and WAF. CloudFront sends them to two load balancers in the VPC: one for the store on EKS, one for the back office on EC2. The order service saves orders in an RDS database and puts them in an SQS queue. A Lambda function then writes a receipt to S3 and sends an email through SNS.](images/online-store-architecture.png)
 
-It is an online store. A customer orders a product, the order service saves the order in the database and puts it in a queue, and a function then writes the receipt and tells the shop team.
+It is an online store. Follow the numbers from 1 to 9: a customer orders a product, the order service saves the order in the database and puts it in a queue, and a function then writes the receipt and tells the shop team. Don't worry if most of the names are new. Each one gets its own lecture, and [lecture 13.1](13-capstone.md#131-the-whole-system) walks through the finished picture.
 
 | Modules | What you do |
 |---|---|

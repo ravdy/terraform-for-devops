@@ -184,6 +184,8 @@ CloudFront keeps copies of your pages in many places around the world. From [edg
   }
 ```
 
+`store` is the store that customers use. `web` is the back office for staff, on the EC2 servers from module 6.
+
 | Requests | Rule | Why |
 |---|---|---|
 | Pages | Cached | They are the same for everybody |
@@ -269,7 +271,7 @@ CloudWatch collects **metrics** (numbers over time) and **logs** (text that prog
 
 | Alarm | Fires when |
 |---|---|
-| `tfcourse-dev-web-unhealthy-servers` | A web server fails its health check |
+| `tfcourse-dev-web-unhealthy-servers` | A back office server fails its health check |
 | `tfcourse-dev-store-errors` | More than 5% of the store's requests fail |
 | `tfcourse-dev-failed-orders` | An order failed three times and needs a person. See [lecture 11.10](11-database-secrets-images.md#1110-handle-failed-orders). |
 | `tfcourse-dev-database-disk-low` | The database has less than 2 GB of free disk |
