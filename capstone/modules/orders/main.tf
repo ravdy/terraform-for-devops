@@ -115,10 +115,33 @@ resource "aws_lambda_function" "receipts" {
     }
   }
 
-  depends_on = [aws_cloudwatch_log_group.function]
+  lifecycle {
+    # Try the new code straight away, instead of waiting for the next order.
+    action_trigger {
+      events  = [after_create, after_update]
+      actions = [action.aws_lambda_invoke.smoke_test]
+    }
+  }
+
+  # The test runs right after an update, so the permissions must be ready too.
+  depends_on = [aws_cloudwatch_log_group.function, aws_iam_role_policy.function]
+}
+
+# An action runs an operation. It is not a resource, so it has no state.
+# An empty batch proves that the code loads, and writes no receipt.
+action "aws_lambda_invoke" "smoke_test" {
+  config {
+    function_name = local.function_name
+    payload       = jsonencode({ Records = [] })
+  }
 }
 
 # ---- Lambda reads the queue and calls the function
+
+# Holds a value and creates nothing. A new value rebuilds the trigger below.
+resource "terraform_data" "trigger" {
+  input = var.trigger_version
+}
 
 resource "aws_lambda_event_source_mapping" "orders" {
   event_source_arn = aws_sqs_queue.orders.arn
@@ -127,6 +150,10 @@ resource "aws_lambda_event_source_mapping" "orders" {
 
   # If one order in a batch fails, only that one is tried again.
   function_response_types = ["ReportBatchItemFailures"]
+
+  lifecycle {
+    replace_triggered_by = [terraform_data.trigger]
+  }
 
   # The function needs its permissions before it can read the queue.
   depends_on = [aws_iam_role_policy.function]

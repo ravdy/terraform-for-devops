@@ -169,6 +169,11 @@ resource "aws_autoscaling_group" "web" {
   lifecycle {
     # The scaling policy changes this number, so Terraform must leave it alone.
     ignore_changes = [desired_capacity]
+
+    precondition {
+      condition     = var.capacity.max >= length(var.private_subnet_ids)
+      error_message = "capacity.max must allow at least one server in each zone."
+    }
   }
 }
 

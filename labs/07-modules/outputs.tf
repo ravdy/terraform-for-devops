@@ -3,7 +3,7 @@ output "web_url" {
   value       = module.web.url
 }
 
-output "site_bucket" {
-  description = "Name of the bucket"
-  value       = module.site_bucket.name
+output "buckets" {
+  description = "Name of each bucket"
+  value       = { for key, bucket in module.bucket : key => bucket.name }
 }

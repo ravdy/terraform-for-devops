@@ -76,6 +76,23 @@ resource "aws_iam_role_policy_attachment" "github" {
   policy_arn = each.value.policy
 }
 
+# ReadOnlyAccess leaves out secret values. The database module reads its own
+# password back during a plan, so the plan role may read that kind of secret only.
+data "aws_iam_policy_document" "github_plan_secrets" {
+  statement {
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = ["arn:aws:secretsmanager:*:*:secret:tfcourse-*-db-*"]
+  }
+}
+
+resource "aws_iam_role_policy" "github_plan_secrets" {
+  count = local.github_enabled ? 1 : 0
+
+  name   = "read-database-password"
+  role   = aws_iam_role.github["plan"].id
+  policy = data.aws_iam_policy_document.github_plan_secrets.json
+}
+
 output "github_role_arns" {
   description = "Save these as GitHub repository variables"
   value       = { for k, r in aws_iam_role.github : k => r.arn }

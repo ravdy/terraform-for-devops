@@ -6,6 +6,8 @@ practice/
 *.tfstate
 *.tfstate.*
 *.tfplan
+plan.json
+schema.json
 crash.log
 capstone/modules/orders/build/
 crash.*.log

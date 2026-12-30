@@ -19,6 +19,7 @@ module "vpc" {
   vpc_cidr           = var.vpc_cidr
   az_count           = var.az_count
   single_nat_gateway = var.single_nat_gateway
+  isolated_subnets   = true
 }
 
 module "web" {
@@ -34,10 +35,12 @@ module "web" {
   title              = "Store back office"
 }
 
-module "site_bucket" {
-  source = "../modules/s3-bucket"
+# One private bucket for the store's web pages, and one for receipts.
+module "bucket" {
+  source   = "../modules/s3-bucket"
+  for_each = toset(["site", "receipts"])
 
-  name_prefix   = "${local.name}-site-"
+  name_prefix   = "${local.name}-${each.key}-"
   force_destroy = var.environment != "prod"
 }
 
@@ -64,19 +67,12 @@ module "database" {
   protect                    = var.environment == "prod"
 }
 
-module "receipts_bucket" {
-  source = "../modules/s3-bucket"
-
-  name_prefix   = "${local.name}-receipts-"
-  force_destroy = var.environment != "prod"
-}
-
 module "orders" {
   source = "../modules/orders"
 
   name            = local.name
   shop_email      = var.shop_email
-  receipts_bucket = module.receipts_bucket
+  receipts_bucket = module.bucket["receipts"]
 }
 
 # A check warns when something is wrong, but never blocks the apply.

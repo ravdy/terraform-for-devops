@@ -30,3 +30,9 @@ variable "single_nat_gateway" {
   type        = bool
   default     = true
 }
+
+variable "isolated_subnets" {
+  description = "Also create subnets with no route to the internet, for databases"
+  type        = bool
+  default     = false
+}

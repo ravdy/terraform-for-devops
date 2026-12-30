@@ -21,10 +21,16 @@ data "aws_cloudfront_origin_request_policy" "all_viewer" {
 }
 
 locals {
-  # One public site for each load balancer.
+  # One entry for each public site. Everything else in this layer follows this map.
   sites = {
-    store = local.platform.store_load_balancer
-    web   = local.infra.web_load_balancer.dns_name
+    store = {
+      origin = local.platform.store_load_balancer
+      alarms = { "5xxErrorRate" = 5, "4xxErrorRate" = 50 } # percent of requests
+    }
+    web = {
+      origin = local.infra.web_load_balancer.dns_name
+      alarms = { "5xxErrorRate" = 5 }
+    }
   }
 }
 
@@ -35,7 +41,7 @@ resource "aws_route53_record" "origin" {
   zone_id = data.aws_route53_zone.this.zone_id
   name    = "${each.key}-origin.${var.domain_name}"
   type    = "CNAME"
-  records = [each.value]
+  records = [each.value.origin]
   ttl     = 60
 }
 

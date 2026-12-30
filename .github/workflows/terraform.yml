@@ -16,6 +16,8 @@ concurrency: terraform-dev
 env:
   AWS_REGION: us-east-1
   TF_IN_AUTOMATION: "true"
+  CONFTEST_VERSION: 0.71.1
+  CONFTEST_SHA256: c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985
 
 jobs:
   check:
@@ -32,6 +34,14 @@ jobs:
             terraform -chdir=capstone/modules/$m init -backend=false
             terraform -chdir=capstone/modules/$m test
           done
+      - name: Install Conftest
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLo conftest.tar.gz "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz"
+          echo "${CONFTEST_SHA256}  conftest.tar.gz" | sha256sum --check
+          sudo tar -xzf conftest.tar.gz -C /usr/local/bin conftest
+      - name: Test the company rules
+        run: conftest verify --policy capstone/policy
 
   plan:
     # Skipped until you save the role as a repository variable (lecture 13.3).
@@ -46,13 +56,24 @@ jobs:
       - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: 1.17.3
+          terraform_wrapper: false # the plan's JSON must stay clean
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
       - run: terraform init -input=false -backend-config=envs/dev.backend.hcl
       # This role is read-only, so it cannot write the lock file.
-      - run: terraform plan -input=false -lock=false -var-file=envs/dev.tfvars
+      - run: terraform plan -input=false -lock=false -var-file=envs/dev.tfvars -out=dev.tfplan
+      - name: Install Conftest
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLo conftest.tar.gz "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz"
+          echo "${CONFTEST_SHA256}  conftest.tar.gz" | sha256sum --check
+          sudo tar -xzf conftest.tar.gz -C /usr/local/bin conftest
+      - name: Check the plan against the company rules
+        run: |
+          terraform show -json dev.tfplan > "$RUNNER_TEMP/plan.json"
+          conftest test "$RUNNER_TEMP/plan.json" --policy ../policy
 
   apply:
     if: github.event_name == 'push' && vars.AWS_APPLY_ROLE_ARN != ''

@@ -15,16 +15,35 @@ terraform {
   }
 }
 
+provider "aws" {
+  region = var.region
+
+  default_tags {
+    tags = local.tags
+  }
+}
+
 # CloudFront only accepts certificates from us-east-1.
 provider "aws" {
+  alias  = "us_east_1"
   region = "us-east-1"
 
   default_tags {
-    tags = {
-      Project   = "tfcourse-domain"
-      ManagedBy = "terraform"
-    }
+    tags = local.tags
   }
+}
+
+locals {
+  tags = {
+    Project   = "tfcourse-domain"
+    ManagedBy = "terraform"
+  }
+}
+
+variable "region" {
+  description = "Region of the load balancers"
+  type        = string
+  default     = "us-east-1"
 }
 
 variable "domain_name" {
@@ -36,7 +55,11 @@ resource "aws_route53_zone" "this" {
   name = var.domain_name
 }
 
+# ---- Certificate for CloudFront
+
 resource "aws_acm_certificate" "this" {
+  provider = aws.us_east_1
+
   domain_name               = var.domain_name
   subject_alternative_names = ["*.${var.domain_name}"]
   validation_method         = "DNS"
@@ -62,7 +85,35 @@ resource "aws_route53_record" "validation" {
 
 # Creates nothing. It waits until the certificate is issued.
 resource "aws_acm_certificate_validation" "this" {
+  provider = aws.us_east_1
+
   certificate_arn         = aws_acm_certificate.this.arn
+  validation_record_fqdns = [for r in aws_route53_record.validation : r.fqdn]
+
+  timeouts {
+    create = "45m"
+  }
+}
+
+# ---- A second certificate for the load balancers, if they are in another Region.
+# It has the same names, so the validation record above proves this one too.
+
+resource "aws_acm_certificate" "regional" {
+  count = var.region == "us-east-1" ? 0 : 1
+
+  domain_name               = var.domain_name
+  subject_alternative_names = ["*.${var.domain_name}"]
+  validation_method         = "DNS"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "aws_acm_certificate_validation" "regional" {
+  count = var.region == "us-east-1" ? 0 : 1
+
+  certificate_arn         = aws_acm_certificate.regional[0].arn
   validation_record_fqdns = [for r in aws_route53_record.validation : r.fqdn]
 }
 
@@ -72,6 +123,6 @@ output "name_servers" {
 }
 
 output "certificate_arn" {
-  description = "ARN of the issued certificate"
+  description = "ARN of the certificate for CloudFront"
   value       = aws_acm_certificate_validation.this.certificate_arn
 }

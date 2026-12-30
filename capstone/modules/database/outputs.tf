@@ -5,6 +5,7 @@ output "connection" {
     host       = aws_db_instance.this.address
     port       = aws_db_instance.this.port
     name       = aws_db_instance.this.db_name
-    secret_arn = aws_db_instance.this.master_user_secret[0].secret_arn
+    username   = aws_db_instance.this.username
+    secret_arn = aws_secretsmanager_secret_version.db.secret_arn
   }
 }

@@ -26,8 +26,8 @@ output "cluster_name" {
 output "site_bucket" {
   description = "Bucket that holds the app's web pages"
   value = {
-    name = module.site_bucket.name
-    arn  = module.site_bucket.arn
+    name = module.bucket["site"].name
+    arn  = module.bucket["site"].arn
   }
 }
 
@@ -52,6 +52,6 @@ output "orders" {
     queue           = module.orders.queue
     failed_queue    = module.orders.failed_queue
     function_name   = module.orders.function_name
-    receipts_bucket = module.receipts_bucket.name
+    receipts_bucket = module.bucket["receipts"].name
   }
 }

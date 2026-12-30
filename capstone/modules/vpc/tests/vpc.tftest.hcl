@@ -35,12 +35,22 @@ run "database_subnets_do_not_overlap" {
   command = plan
 
   variables {
-    az_count = 3
+    az_count         = 3
+    isolated_subnets = true
   }
 
   assert {
     condition     = aws_subnet.isolated["us-east-1a"].cidr_block == "10.0.192.0/20"
     error_message = "Isolated subnets should start at 10.0.192.0/20."
+  }
+}
+
+run "no_isolated_subnets_unless_you_ask" {
+  command = plan
+
+  assert {
+    condition     = length(aws_subnet.isolated) == 0 && length(aws_route_table.isolated) == 0
+    error_message = "Projects that never asked for isolated subnets must not get any."
   }
 }
 

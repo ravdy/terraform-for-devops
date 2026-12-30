@@ -27,3 +27,9 @@ variable "max_attempts" {
     error_message = "Use 1 to 10 attempts."
   }
 }
+
+variable "trigger_version" {
+  description = "Raise this number to rebuild the link between the queue and the function"
+  type        = number
+  default     = 1
+}

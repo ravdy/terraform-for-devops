@@ -30,6 +30,32 @@ resource "aws_cloudwatch_log_group" "postgres" {
   retention_in_days = 14
 }
 
+# ---- Password: made here, kept in Secrets Manager, never written to the state
+
+ephemeral "random_password" "db" {
+  length           = 32
+  override_special = "!#%^*-_=+" # RDS does not accept / @ " or spaces
+}
+
+resource "aws_secretsmanager_secret" "db" {
+  name_prefix             = "${var.name}-db-"
+  recovery_window_in_days = var.protect ? 30 : 0
+}
+
+resource "aws_secretsmanager_secret_version" "db" {
+  secret_id                = aws_secretsmanager_secret.db.id
+  secret_string_wo         = ephemeral.random_password.db.result
+  secret_string_wo_version = var.password_version
+}
+
+# Read back what was stored, so the database always gets the same password.
+ephemeral "aws_secretsmanager_secret_version" "db" {
+  secret_id  = aws_secretsmanager_secret_version.db.secret_id
+  version_id = aws_secretsmanager_secret_version.db.version_id
+}
+
+# ---- Database
+
 resource "aws_db_instance" "this" {
   identifier     = var.name
   engine         = "postgres"
@@ -38,9 +64,10 @@ resource "aws_db_instance" "this" {
   db_name        = "store"
   multi_az       = var.multi_az
 
-  # AWS creates the password and keeps it in Secrets Manager.
-  username                    = "store_admin"
-  manage_master_user_password = true
+  # Write-only: Terraform sends the password to AWS and stores nothing.
+  username            = "store_admin"
+  password_wo         = ephemeral.aws_secretsmanager_secret_version.db.secret_string
+  password_wo_version = var.password_version
 
   storage_type          = "gp3"
   allocated_storage     = 20
@@ -57,6 +84,12 @@ resource "aws_db_instance" "this" {
   final_snapshot_identifier = "${var.name}-final"
 
   enabled_cloudwatch_logs_exports = ["postgresql"]
+
+  lifecycle {
+    # Set this to true for a database you can't lose. Terraform then refuses
+    # any plan that would delete it, and you can't destroy the environment.
+    prevent_destroy = false
+  }
 
   depends_on = [aws_cloudwatch_log_group.postgres]
 }

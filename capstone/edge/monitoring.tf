@@ -1,5 +1,32 @@
 locals {
-  alarms = {
+  # Each site has a map of alarms. flatten turns the lists inside a list into one list.
+  site_alarms = flatten([
+    for site, settings in local.sites : [
+      for metric, limit in settings.alarms : {
+        key    = "${site}-${metric}"
+        site   = site
+        metric = metric
+        limit  = limit
+      }
+    ]
+  ])
+
+  alarms = merge(local.other_alarms, {
+    for a in local.site_alarms : a.key => {
+      description = "${a.metric} of ${a.site} is above ${a.limit}%"
+      namespace   = "AWS/CloudFront"
+      metric      = a.metric
+      statistic   = "Average"
+      comparison  = "GreaterThanThreshold"
+      threshold   = a.limit
+      dimensions = {
+        DistributionId = aws_cloudfront_distribution.site[a.site].id
+        Region         = "Global"
+      }
+    }
+  })
+
+  other_alarms = {
     web-unhealthy-servers = {
       description = "A web server is failing its health check"
       namespace   = "AWS/ApplicationELB"
@@ -10,18 +37,6 @@ locals {
       dimensions = {
         LoadBalancer = local.infra.web_load_balancer.arn_suffix
         TargetGroup  = local.infra.web_load_balancer.target_group_arn_suffix
-      }
-    }
-    store-errors = {
-      description = "More than 5% of store requests are failing"
-      namespace   = "AWS/CloudFront"
-      metric      = "5xxErrorRate"
-      statistic   = "Average"
-      comparison  = "GreaterThanThreshold"
-      threshold   = 5
-      dimensions = {
-        DistributionId = aws_cloudfront_distribution.site["store"].id
-        Region         = "Global"
       }
     }
     failed-orders = {

@@ -16,6 +16,6 @@ output "private_subnet_ids" {
 }
 
 output "isolated_subnet_ids" {
-  description = "Isolated subnet IDs, one per zone, for databases"
-  value       = [for az in local.azs : aws_subnet.isolated[az].id]
+  description = "Isolated subnet IDs, one per zone, for databases. Empty unless isolated_subnets is true."
+  value       = [for s in aws_subnet.isolated : s.id]
 }

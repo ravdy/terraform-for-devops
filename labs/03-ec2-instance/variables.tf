@@ -15,19 +15,21 @@ variable "environment" {
   }
 }
 
-variable "instance_type" {
-  description = "EC2 instance type"
-  type        = string
-  default     = "t3.micro"
-}
-
-variable "root_volume" {
-  description = "Settings for the root disk"
+variable "server" {
+  description = "Settings for the web server"
   type = object({
-    size_gb   = number
-    encrypted = optional(bool, true)
+    instance_type = string
+    disk_gb       = number
+    encrypted     = bool
   })
   default = {
-    size_gb = 10
+    instance_type = "t3.micro"
+    disk_gb       = 10
+    encrypted     = true
+  }
+
+  validation {
+    condition     = contains(["t3.micro", "t3.small"], var.server.instance_type)
+    error_message = "Use t3.micro or t3.small in this course."
   }
 }

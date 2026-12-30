@@ -18,10 +18,11 @@ resource "aws_wafv2_web_acl" "edge" {
 
   dynamic "rule" {
     for_each = local.waf_rule_groups
+    iterator = group
 
     content {
-      name     = rule.value
-      priority = rule.key
+      name     = group.value
+      priority = group.key
 
       override_action {
         none {}
@@ -30,13 +31,13 @@ resource "aws_wafv2_web_acl" "edge" {
       statement {
         managed_rule_group_statement {
           vendor_name = "AWS"
-          name        = rule.value
+          name        = group.value
         }
       }
 
       visibility_config {
         cloudwatch_metrics_enabled = true
-        metric_name                = rule.value
+        metric_name                = group.value
         sampled_requests_enabled   = true
       }
     }

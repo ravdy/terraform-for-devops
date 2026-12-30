@@ -1,4 +1,4 @@
-# Three modules joined together: network, web tier and bucket.
+# Three modules joined together: network, web tier and buckets.
 # The capstone uses the same modules in capstone/infra.
 
 locals {
@@ -23,9 +23,10 @@ module "web" {
   private_subnet_ids = module.vpc.private_subnet_ids
 }
 
-module "site_bucket" {
-  source = "../../capstone/modules/s3-bucket"
+module "bucket" {
+  source   = "../../capstone/modules/s3-bucket"
+  for_each = toset(["site", "receipts"])
 
-  name_prefix   = "${local.name}-site-"
+  name_prefix   = "${local.name}-${each.key}-"
   force_destroy = true
 }

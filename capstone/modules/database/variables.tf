@@ -43,3 +43,9 @@ variable "protect" {
   description = "Refuse deletion, and take a final snapshot if it is ever deleted"
   type        = bool
 }
+
+variable "password_version" {
+  description = "Raise this number to set a new password"
+  type        = number
+  default     = 1
+}

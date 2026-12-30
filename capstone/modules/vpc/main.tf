@@ -22,9 +22,10 @@ locals {
     for i, az in local.azs : az => cidrsubnet(var.vpc_cidr, 4, i + 8)
   }
 
-  # Isolated ranges start at block 12.
+  # Isolated ranges start at block 12. The map is empty unless you ask for them.
   isolated_subnets = {
     for i, az in local.azs : az => cidrsubnet(var.vpc_cidr, 4, i + 12)
+    if var.isolated_subnets
   }
 
   nat_azs = var.single_nat_gateway ? [local.azs[0]] : local.azs
@@ -151,6 +152,8 @@ resource "aws_subnet" "isolated" {
 
 # This table has no aws_route on purpose.
 resource "aws_route_table" "isolated" {
+  count = var.isolated_subnets ? 1 : 0
+
   vpc_id = aws_vpc.this.id
 
   tags = { Name = "${var.name}-isolated" }
@@ -160,7 +163,7 @@ resource "aws_route_table_association" "isolated" {
   for_each = aws_subnet.isolated
 
   subnet_id      = each.value.id
-  route_table_id = aws_route_table.isolated.id
+  route_table_id = aws_route_table.isolated[0].id
 }
 
 # S3 traffic from private subnets skips the NAT gateway. This endpoint is free.

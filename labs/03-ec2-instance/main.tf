@@ -41,7 +41,7 @@ resource "aws_vpc_security_group_egress_rule" "all" {
 
 resource "aws_instance" "web" {
   ami                    = data.aws_ami.al2023.id
-  instance_type          = var.instance_type
+  instance_type          = var.server.instance_type
   vpc_security_group_ids = [aws_security_group.web.id]
 
   user_data_replace_on_change = true
@@ -53,8 +53,8 @@ resource "aws_instance" "web" {
   EOT
 
   root_block_device {
-    volume_size = var.root_volume.size_gb
-    encrypted   = var.root_volume.encrypted
+    volume_size = var.server.disk_gb
+    encrypted   = var.server.encrypted
   }
 
   metadata_options {

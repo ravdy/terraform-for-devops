@@ -78,6 +78,7 @@ resource "kubernetes_deployment_v1" "api" {
               DB_HOST       = local.infra.database.host
               DB_PORT       = tostring(local.infra.database.port)
               DB_NAME       = local.infra.database.name
+              DB_USER       = local.infra.database.username
               DB_SECRET_ARN = local.infra.database.secret_arn
 
               ORDERS_QUEUE_URL = local.infra.orders.queue.url

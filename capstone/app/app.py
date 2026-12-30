@@ -30,18 +30,16 @@ schema_ready = False
 
 
 def connect():
-    """Read the password from Secrets Manager each time, so rotation just works."""
+    """Read the password from Secrets Manager each time, so a new one just works."""
     global schema_ready
     client = boto3.client("secretsmanager", region_name=region)
-    secret = json.loads(
-        client.get_secret_value(SecretId=os.environ["DB_SECRET_ARN"])["SecretString"]
-    )
+    secret = client.get_secret_value(SecretId=os.environ["DB_SECRET_ARN"])
     db = psycopg.connect(
         host=os.environ["DB_HOST"],
         port=os.environ["DB_PORT"],
         dbname=os.environ["DB_NAME"],
-        user=secret["username"],
-        password=secret["password"],
+        user=os.environ["DB_USER"],
+        password=secret["SecretString"],
         sslmode=os.environ.get("DB_SSLMODE", "require"),
         connect_timeout=5,
     )

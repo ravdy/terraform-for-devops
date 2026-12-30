@@ -61,7 +61,7 @@ These are estimates for us-east-1, based on prices from December 2026. Data tran
 
 - Module 1 needs no AWS account.
 - New AWS customers get [$100 in credits, and can earn up to $100 more](https://aws.amazon.com/free/).
-- You can watch the expensive modules without building along, and run the tests that need no AWS account (module 8).
+- You can watch the expensive modules without building along, and run the [tests that need no AWS account](guide/08-environments-and-quality.md#87-test-without-aws).
 
 ## Get the files
 
@@ -84,8 +84,6 @@ New to Git? Choose **Code**, then **Download ZIP**, at the top of [this page](ht
 
 The course has 102 lectures in 14 modules.
 
-The guide pages for modules 2 to 14 are being updated to this outline. Each lecture gets its link when its page is ready.
-
 ### [Module 1: Start here](guide/01-start-here.md)
 
 - [1.1 About this course](guide/01-start-here.md#11-about-this-course)
@@ -96,143 +94,143 @@ The guide pages for modules 2 to 14 are being updated to this outline. Each lect
 - [1.6 The Terraform workflow](guide/01-start-here.md#16-the-terraform-workflow)
 - [1.7 Recap and practice](guide/01-start-here.md#17-recap-and-practice)
 
-### Module 2: Your first resource
+### [Module 2: Your first resource](guide/02-first-resource.md)
 
-- 2.1 How Terraform signs in to AWS
-- 2.2 Write your first resource
-- 2.3 Read a plan like an engineer
-- 2.4 Update in place or replace
-- 2.5 Recap and practice
+- [2.1 How Terraform signs in to AWS](guide/02-first-resource.md#21-how-terraform-signs-in-to-aws)
+- [2.2 Write your first resource](guide/02-first-resource.md#22-write-your-first-resource)
+- [2.3 Read a plan like an engineer](guide/02-first-resource.md#23-read-a-plan-like-an-engineer)
+- [2.4 Update in place or replace](guide/02-first-resource.md#24-update-in-place-or-replace)
+- [2.5 Recap and practice](guide/02-first-resource.md#25-recap-and-practice)
 
-### Module 3: The Terraform language
+### [Module 3: The Terraform language](guide/03-terraform-language.md)
 
-- 3.1 Connect blocks with references
-- 3.2 Pin your versions
-- 3.3 Read what already exists
-- 3.4 Input variables
-- 3.5 Name a value once with locals
-- 3.6 Show results with outputs
-- 3.7 Describe inputs with types
-- 3.8 Refuse bad input
-- 3.9 Recap and practice
+- [3.1 Connect blocks with references](guide/03-terraform-language.md#31-connect-blocks-with-references)
+- [3.2 Pin your versions](guide/03-terraform-language.md#32-pin-your-versions)
+- [3.3 Read what already exists](guide/03-terraform-language.md#33-read-what-already-exists)
+- [3.4 Input variables](guide/03-terraform-language.md#34-input-variables)
+- [3.5 Name a value once with locals](guide/03-terraform-language.md#35-name-a-value-once-with-locals)
+- [3.6 Show results with outputs](guide/03-terraform-language.md#36-show-results-with-outputs)
+- [3.7 Describe inputs with types](guide/03-terraform-language.md#37-describe-inputs-with-types)
+- [3.8 Refuse bad input](guide/03-terraform-language.md#38-refuse-bad-input)
+- [3.9 Recap and practice](guide/03-terraform-language.md#39-recap-and-practice)
 
-### Module 4: State
+### [Module 4: State](guide/04-state.md)
 
-- 4.1 What state is for
-- 4.2 Share and lock state
-- 4.3 Find a resource by its address
-- 4.4 Find and fix drift
-- 4.5 Bring existing resources in
-- 4.6 Rename without destroying
-- 4.7 Let go of a resource
-- 4.8 Keep secrets out of state
-- 4.9 Recap and practice
+- [4.1 What state is for](guide/04-state.md#41-what-state-is-for)
+- [4.2 Share and lock state](guide/04-state.md#42-share-and-lock-state)
+- [4.3 Find a resource by its address](guide/04-state.md#43-find-a-resource-by-its-address)
+- [4.4 Find and fix drift](guide/04-state.md#44-find-and-fix-drift)
+- [4.5 Bring existing resources in](guide/04-state.md#45-bring-existing-resources-in)
+- [4.6 Rename without destroying](guide/04-state.md#46-rename-without-destroying)
+- [4.7 Let go of a resource](guide/04-state.md#47-let-go-of-a-resource)
+- [4.8 Keep secrets out of state](guide/04-state.md#48-keep-secrets-out-of-state)
+- [4.9 Recap and practice](guide/04-state.md#49-recap-and-practice)
 
-### Module 5: Dynamic code, with a VPC
+### [Module 5: Dynamic code, with a VPC](guide/05-dynamic-code.md)
 
-- 5.1 How Terraform finds the order
-- 5.2 Copies with count
-- 5.3 Copies with for_each
-- 5.4 Calculate, don't type
-- 5.5 Shape your data
-- 5.6 One switch, two designs
-- 5.7 Chain your resources
-- 5.8 Recap and practice
+- [5.1 How Terraform finds the order](guide/05-dynamic-code.md#51-how-terraform-finds-the-order)
+- [5.2 Copies with count](guide/05-dynamic-code.md#52-copies-with-count)
+- [5.3 Copies with for_each](guide/05-dynamic-code.md#53-copies-with-for_each)
+- [5.4 Calculate, don't type](guide/05-dynamic-code.md#54-calculate-dont-type)
+- [5.5 Shape your data](guide/05-dynamic-code.md#55-shape-your-data)
+- [5.6 One switch, two designs](guide/05-dynamic-code.md#56-one-switch-two-designs)
+- [5.7 Chain your resources](guide/05-dynamic-code.md#57-chain-your-resources)
+- [5.8 Recap and practice](guide/05-dynamic-code.md#58-recap-and-practice)
 
-### Module 6: Control how resources change, with a web tier
+### [Module 6: Control how resources change, with a web tier](guide/06-control-changes.md)
 
-- 6.1 Break a dependency cycle
-- 6.2 Generate files from templates
-- 6.3 Write IAM policies in HCL
-- 6.4 Optional nested blocks
-- 6.5 Replace without downtime
-- 6.6 Share control with AWS
-- 6.7 Recap and practice
+- [6.1 Break a dependency cycle](guide/06-control-changes.md#61-break-a-dependency-cycle)
+- [6.2 Generate files from templates](guide/06-control-changes.md#62-generate-files-from-templates)
+- [6.3 Write IAM policies in HCL](guide/06-control-changes.md#63-write-iam-policies-in-hcl)
+- [6.4 Optional nested blocks](guide/06-control-changes.md#64-optional-nested-blocks)
+- [6.5 Replace without downtime](guide/06-control-changes.md#65-replace-without-downtime)
+- [6.6 Share control with AWS](guide/06-control-changes.md#66-share-control-with-aws)
+- [6.7 Recap and practice](guide/06-control-changes.md#67-recap-and-practice)
 
-### Module 7: Modules
+### [Module 7: Modules](guide/07-modules.md)
 
-- 7.1 Your first module
-- 7.2 Move code into a module
-- 7.3 Design a good interface
-- 7.4 Connect modules
-- 7.5 One module, many times
-- 7.6 Use public modules safely
-- 7.7 Recap and practice
+- [7.1 Your first module](guide/07-modules.md#71-your-first-module)
+- [7.2 Move code into a module](guide/07-modules.md#72-move-code-into-a-module)
+- [7.3 Design a good interface](guide/07-modules.md#73-design-a-good-interface)
+- [7.4 Connect modules](guide/07-modules.md#74-connect-modules)
+- [7.5 One module, many times](guide/07-modules.md#75-one-module-many-times)
+- [7.6 Use public modules safely](guide/07-modules.md#76-use-public-modules-safely)
+- [7.7 Recap and practice](guide/07-modules.md#77-recap-and-practice)
 
-### Module 8: Environments and quality
+### [Module 8: Environments and quality](guide/08-environments-and-quality.md)
 
-- 8.1 Dev and prod from the same code
-- 8.2 When to use workspaces
-- 8.3 Stop bad changes early
-- 8.4 Watch without blocking
-- 8.5 Find mistakes without running
-- 8.6 Test your modules
-- 8.7 Test without AWS
-- 8.8 Debug like a professional
-- 8.9 Recap and practice
+- [8.1 Dev and prod from the same code](guide/08-environments-and-quality.md#81-dev-and-prod-from-the-same-code)
+- [8.2 When to use workspaces](guide/08-environments-and-quality.md#82-when-to-use-workspaces)
+- [8.3 Stop bad changes early](guide/08-environments-and-quality.md#83-stop-bad-changes-early)
+- [8.4 Watch without blocking](guide/08-environments-and-quality.md#84-watch-without-blocking)
+- [8.5 Find mistakes without running](guide/08-environments-and-quality.md#85-find-mistakes-without-running)
+- [8.6 Test your modules](guide/08-environments-and-quality.md#86-test-your-modules)
+- [8.7 Test without AWS](guide/08-environments-and-quality.md#87-test-without-aws)
+- [8.8 Debug like a professional](guide/08-environments-and-quality.md#88-debug-like-a-professional)
+- [8.9 Recap and practice](guide/08-environments-and-quality.md#89-recap-and-practice)
 
-### Module 9: Larger modules, with EKS
+### [Module 9: Larger modules, with EKS](guide/09-larger-modules.md)
 
-- 9.1 Read provider documentation
-- 9.2 Hidden dependencies
-- 9.3 Flexible settings
-- 9.4 Use outputs outside Terraform
-- 9.5 Recap and practice
+- [9.1 Read provider documentation](guide/09-larger-modules.md#91-read-provider-documentation)
+- [9.2 Hidden dependencies](guide/09-larger-modules.md#92-hidden-dependencies)
+- [9.3 Flexible settings](guide/09-larger-modules.md#93-flexible-settings)
+- [9.4 Use outputs outside Terraform](guide/09-larger-modules.md#94-use-outputs-outside-terraform)
+- [9.5 Recap and practice](guide/09-larger-modules.md#95-recap-and-practice)
 
-### Module 10: Several providers, with Kubernetes and Helm
+### [Module 10: Several providers, with Kubernetes and Helm](guide/10-several-providers.md)
 
-- 10.1 Split state into layers
-- 10.2 Set up a provider from live data
-- 10.3 Reuse one module for every app
-- 10.4 Install software with Terraform
-- 10.5 Upload a folder
-- 10.6 Roll out on change
-- 10.7 Destroy in the right order
-- 10.8 Recap and practice
+- [10.1 Split state into layers](guide/10-several-providers.md#101-split-state-into-layers)
+- [10.2 Set up a provider from live data](guide/10-several-providers.md#102-set-up-a-provider-from-live-data)
+- [10.3 Reuse one module for every app](guide/10-several-providers.md#103-reuse-one-module-for-every-app)
+- [10.4 Install software with Terraform](guide/10-several-providers.md#104-install-software-with-terraform)
+- [10.5 Upload a folder](guide/10-several-providers.md#105-upload-a-folder)
+- [10.6 Roll out on change](guide/10-several-providers.md#106-roll-out-on-change)
+- [10.7 Destroy in the right order](guide/10-several-providers.md#107-destroy-in-the-right-order)
+- [10.8 Recap and practice](guide/10-several-providers.md#108-recap-and-practice)
 
-### Module 11: Safe data and new modules, with RDS, SQS and Lambda
+### [Module 11: Safe data and new modules, with RDS, SQS and Lambda](guide/11-safe-data.md)
 
-- 11.1 Extend a module safely
-- 11.2 Protect what you can't lose
-- 11.3 Passwords that never reach state
-- 11.4 Feature switches
-- 11.5 Generate JSON
-- 11.6 Write a module from scratch
-- 11.7 Package and deploy code
-- 11.8 Force a replacement
-- 11.9 Run a task after apply
-- 11.10 Recap and practice
+- [11.1 Extend a module safely](guide/11-safe-data.md#111-extend-a-module-safely)
+- [11.2 Protect what you can't lose](guide/11-safe-data.md#112-protect-what-you-cant-lose)
+- [11.3 Passwords that never reach state](guide/11-safe-data.md#113-passwords-that-never-reach-state)
+- [11.4 Feature switches](guide/11-safe-data.md#114-feature-switches)
+- [11.5 Generate JSON](guide/11-safe-data.md#115-generate-json)
+- [11.6 Write a module from scratch](guide/11-safe-data.md#116-write-a-module-from-scratch)
+- [11.7 Package and deploy code](guide/11-safe-data.md#117-package-and-deploy-code)
+- [11.8 Force a replacement](guide/11-safe-data.md#118-force-a-replacement)
+- [11.9 Run a task after apply](guide/11-safe-data.md#119-run-a-task-after-apply)
+- [11.10 Recap and practice](guide/11-safe-data.md#1110-recap-and-practice)
 
-### Module 12: Advanced patterns, with a domain, CloudFront and alarms
+### [Module 12: Advanced patterns, with a domain, CloudFront and alarms](guide/12-advanced-patterns.md)
 
-- 12.1 Apply in two steps
-- 12.2 Values known only after apply
-- 12.3 Resources that only wait
-- 12.4 Work in two Regions
-- 12.5 One map, many sites
-- 12.6 Blocks from a list
-- 12.7 Flatten nested data
-- 12.8 Recap and practice
+- [12.1 Apply in two steps](guide/12-advanced-patterns.md#121-apply-in-two-steps)
+- [12.2 Values known only after apply](guide/12-advanced-patterns.md#122-values-known-only-after-apply)
+- [12.3 Resources that only wait](guide/12-advanced-patterns.md#123-resources-that-only-wait)
+- [12.4 Work in two Regions](guide/12-advanced-patterns.md#124-work-in-two-regions)
+- [12.5 One map, many sites](guide/12-advanced-patterns.md#125-one-map-many-sites)
+- [12.6 Blocks from a list](guide/12-advanced-patterns.md#126-blocks-from-a-list)
+- [12.7 Flatten nested data](guide/12-advanced-patterns.md#127-flatten-nested-data)
+- [12.8 Recap and practice](guide/12-advanced-patterns.md#128-recap-and-practice)
 
-### Module 13: Run Terraform in a team
+### [Module 13: Run Terraform in a team](guide/13-team.md)
 
-- 13.1 Organize a real repository
-- 13.2 Apply exactly what you reviewed
-- 13.3 Terraform in CI/CD
-- 13.4 Rules for every plan
-- 13.5 Terraform as a service
-- 13.6 Find unmanaged resources
-- 13.7 Upgrade safely
-- 13.8 Recap and practice
+- [13.1 Organize a real repository](guide/13-team.md#131-organize-a-real-repository)
+- [13.2 Apply exactly what you reviewed](guide/13-team.md#132-apply-exactly-what-you-reviewed)
+- [13.3 Terraform in CI/CD](guide/13-team.md#133-terraform-in-cicd)
+- [13.4 Rules for every plan](guide/13-team.md#134-rules-for-every-plan)
+- [13.5 Terraform as a service](guide/13-team.md#135-terraform-as-a-service)
+- [13.6 Find unmanaged resources](guide/13-team.md#136-find-unmanaged-resources)
+- [13.7 Upgrade safely](guide/13-team.md#137-upgrade-safely)
+- [13.8 Recap and practice](guide/13-team.md#138-recap-and-practice)
 
-### Module 14: Finish
+### [Module 14: Finish](guide/14-finish.md)
 
-- 14.1 Final project: build the online store
-- 14.2 Clean up and next steps
+- [14.1 Final project: build the online store](guide/14-finish.md#141-final-project-build-the-online-store)
+- [14.2 Clean up and next steps](guide/14-finish.md#142-clean-up-and-next-steps)
 
 ## Final project
 
-In module 14 you build the online store yourself, from an empty account. You write the root configuration, connect your modules layer by layer, and check each layer against the guide. The finished code in [capstone](capstone) is there to compare with.
+In [module 14](guide/14-finish.md) you build the online store yourself, from an empty account. You write the root configuration, connect your modules layer by layer, and check each layer against the guide. The finished code in [capstone](capstone) is there to compare with.
 
 ## Stuck?
 
@@ -251,6 +249,7 @@ In module 14 you build the online store yourself, from an empty account. You wri
 This is teaching code. It is checked with `terraform validate` and module tests, but it has not yet been applied to a real AWS account from start to finish. Before you use it for real work, know that:
 
 - The GitHub apply role has administrator access.
+- The edge layer expects `infra` and `platform` in us-east-1.
 - The store has no sign-in and takes no payment. Anybody who can open it can place an order, and each order sends an email. The back office is only a placeholder page.
 - The order service signs in to PostgreSQL as the database administrator.
 - `cloudfront_only` allows the addresses that all CloudFront customers share. A secret header would be stricter.
@@ -266,4 +265,6 @@ The code was checked with these versions in December 2026:
 | AWS provider | 6.75.0 |
 | Kubernetes provider | 3.6.0 |
 | Helm provider | 3.3.0 |
+| Random provider | 3.9.1 |
+| Conftest | 0.71.1 |
 | Kubernetes on EKS | 1.36 |

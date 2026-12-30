@@ -1,4 +1,4 @@
-[Course home](../README.md) · [Command reference](command-reference.md)
+[Course home](../README.md) · [Command reference](command-reference.md) · [Module 2 →](02-first-resource.md)
 
 # Module 1: Start here
 
@@ -399,4 +399,4 @@ Plan: 1 to add, 0 to change, 1 to destroy.
 
 ---
 
-[Course home](../README.md) · [Command reference](command-reference.md)
+[Course home](../README.md) · [Command reference](command-reference.md) · [Module 2 →](02-first-resource.md)
