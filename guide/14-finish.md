@@ -21,7 +21,7 @@ This is what you build:
 
 | In the picture | Built by | Learned in |
 |---|---|---|
-| Route 53 and the certificate | `domain` | [12.1](12-advanced-patterns.md#121-apply-in-two-steps) to [12.4](12-advanced-patterns.md#124-work-in-two-regions) |
+| Route 53, and HTTPS on the load balancers | Optional: `domain` | [Your own domain](optional-domain.md) |
 | CloudFront and WAF | `edge` | [12.5](12-advanced-patterns.md#125-one-map-many-sites), [12.6](12-advanced-patterns.md#126-blocks-from-a-list) |
 | VPC with public, private and isolated subnets | `infra`, module `vpc` | Module 5, [11.1](11-safe-data.md#111-extend-a-module-safely) |
 | Back office on EC2 with Auto Scaling | `infra`, module `web` | Module 6 |
@@ -34,6 +34,8 @@ This is what you build:
 
 WAF is drawn before CloudFront because it checks each request first. In AWS, you attach it to CloudFront. The standby copy of the database exists only in production.
 
+**You don't need a domain.** Without one, there is no Route 53 in your version. You open the store at the address of its load balancer, over HTTP, and at a `cloudfront.net` address, over HTTPS.
+
 ### The rules
 
 - You get the modules, the variables and the providers. **You write the files that connect them.**
@@ -42,29 +44,21 @@ WAF is drawn before CloudFront because it checks each request first. In AWS, you
 
 ### Prepare
 
-1. If anything is still running from earlier modules, destroy it. Keep `domain`.
+1. If anything is still running from earlier modules, destroy it.
 2. Your state bucket must exist, and its name must be in the files, as in [lecture 8.1](08-environments-and-quality.md#81-dev-and-prod-from-the-same-code).
-3. Your domain must be ready, as in lectures [12.1](12-advanced-patterns.md#121-apply-in-two-steps) to [12.3](12-advanced-patterns.md#123-resources-that-only-wait).
-4. Check your values. `capstone/infra/envs/dev.tfvars` needs these five lines, with your own details:
+3. Check your values. `capstone/infra/envs/dev.tfvars` needs these three lines, with your own details:
 
    ```hcl
    cluster_admin_arns = ["arn:aws:iam::111122223333:user/admin"]
    api_allowed_cidrs  = ["203.0.113.10/32"]
-   domain_name        = "dev.example.com"
-   cloudfront_only    = true
    shop_email         = "you@example.com"
    ```
 
-   `capstone/platform/envs/dev.tfvars` needs these two. **Delete the line `api_image_tag`** if it is there, because the image has to be built first:
+   In `capstone/platform/envs/dev.tfvars`, **delete the line `api_image_tag`** if it is there, because the image has to be built first. `capstone/edge/envs/dev.tfvars` needs your `alert_email`.
 
-   ```hcl
-   domain_name     = "dev.example.com"
-   cloudfront_only = true
-   ```
+   With your own domain, also add the lines from steps 4 and 6 of [Your own domain](optional-domain.md). The numbers in this lecture are without one.
 
-   `capstone/edge/envs/dev.tfvars` needs `domain_name` and `alert_email`.
-
-5. Make your own copy, without the three files that you will write:
+4. Make your own copy, without the three files that you will write:
 
 ```bash
 mkdir -p practice/14-store      # from the top of the repository
@@ -97,16 +91,16 @@ The README of each module lists its inputs. `outputs.tf` and `registry.tf` alrea
 cd infra
 terraform init -backend-config=envs/dev.backend.hcl
 terraform validate
-terraform plan -var-file=envs/dev.tfvars -out=dev.tfplan      # 81 to add
+terraform plan -var-file=envs/dev.tfvars -out=dev.tfplan      # 80 to add
 ```
 
-**Compare before you apply.** Is it 81? If not, compare your file with the [finished main.tf](../capstone/infra/main.tf).
+**Compare before you apply.** Is it 80? If not, compare your file with the [finished main.tf](../capstone/infra/main.tf).
 
 ```bash
 terraform apply dev.tfplan
 ```
 
-This takes 15 to 20 minutes. A warning from the check is normal, because the address doesn't exist until layer 3.
+This takes 15 to 20 minutes. A warning from the check is normal, because the web servers need a few minutes to start.
 
 **Check it**
 
@@ -155,10 +149,10 @@ Compare with the [finished file](../capstone/platform/load_balancer_controller.t
 
 ```bash
 kubectl get pods -n store                          # four pods, all Running
-kubectl get ingress -n store                       # an address under ADDRESS
+terraform output store_url                         # the address of the load balancer
 ```
 
-You can't open the store yet, because only CloudFront may reach it.
+Open the address. A new load balancer can take a few minutes before its name works everywhere. Press **Buy**. You get an order number, and an email to the shop after a few seconds.
 
 ### Layer 3: edge
 
@@ -168,7 +162,7 @@ You can't open the store yet, because only CloudFront may reach it.
 cd ../edge
 terraform init -backend-config=envs/dev.backend.hcl
 terraform validate
-terraform apply -var-file=envs/dev.tfvars      # 16 to add
+terraform apply -var-file=envs/dev.tfvars      # 12 to add
 terraform output urls
 ```
 
@@ -178,8 +172,8 @@ Compare with the [finished file](../capstone/edge/waf.tf). Confirm the email for
 
 | Do this | You should see |
 |---|---|
-| Open the `store` address | The store, over HTTPS |
-| Press **Buy** | An order number, and an email to the shop after a few seconds |
+| Open the `store` address | The same store, now through CloudFront and over HTTPS |
+| Press **Buy** | The next order number |
 | Open the `web` address | The back office page |
 | Send the test attack from lecture 12.6 | `403` |
 | Run `terraform plan -var-file=envs/dev.tfvars` in `infra` | No changes, and no warning |
@@ -216,7 +210,7 @@ CloudFront takes a few minutes. If you removed `infra` before `platform`, the lo
 
 | Left over | Cost | To remove it |
 |---|---|---|
-| `domain` | About $0.50 a month | `terraform destroy -var-file=envs/dev.tfvars` in `capstone/domain`. Remove the name servers where you manage the domain too. |
+| `domain`, only if you used one | About $0.50 a month | See the end of [Your own domain](optional-domain.md#remove-it) |
 | GitHub roles | Nothing | Set `github_subject_prefix` back to nothing: `terraform apply` in `capstone/bootstrap` without the `-var` |
 | State bucket | Almost nothing | Empty it in the console, including old versions. Remove `prevent_destroy` from the code, then run `terraform destroy` in the bootstrap folder that created it. |
 

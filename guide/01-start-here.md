@@ -61,7 +61,7 @@ Don't worry about the details yet. Every box in this picture is something that y
 | An AWS account used only for learning | Module 2 | See below |
 | kubectl, to look inside a Kubernetes cluster | Module 9 | Free |
 | Docker, to build an app image | Module 11 | Free for personal use |
-| A domain name | Module 12 | Differs by name and seller |
+| Optional: a domain name | Module 12 | Extra. You can finish the whole course without one. |
 | An HCP Terraform account | Lecture 13.5 | Has a free plan |
 
 **What AWS costs**
@@ -87,12 +87,12 @@ Don't worry about the details yet. Every box in this picture is something that y
 
 The hours are our estimate. They include the time to build and delete each lab, and assume one sitting for each module. The prices are for the Region us-east-1, from December 2026, before tax. Data transfer and usage charges add a little.
 
-**Not in the total**
+**You don't need a domain name.** You open the store at the address of its AWS load balancer, over plain HTTP. An address of your own and HTTPS for it are [an optional step](optional-domain.md):
 
-| Extra | Cost |
+| Optional extra | Cost |
 |---|---|
-| A domain name, for modules 12 to 14 | Depends on the name and the seller. A .com is often $10 to $15 a year. Nothing if you already own one. |
-| The DNS zone for it | $0.50 a month while you keep it |
+| A domain name | Depends on the name and the seller. A .com is often $10 to $15 a year. |
+| Its DNS zone | $0.50 a month while you keep it |
 
 **What costs real money is forgetting.** The complete project costs about $0.36 an hour, so one forgotten night is about $4, and a full day is about $8.50.
 

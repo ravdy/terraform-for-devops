@@ -9,8 +9,9 @@ variable "state_bucket" {
 }
 
 variable "domain_name" {
-  description = "The domain from capstone/domain"
+  description = "The domain from capstone/domain. Leave null to use CloudFront's own addresses."
   type        = string
+  default     = null
 }
 
 variable "alert_email" {

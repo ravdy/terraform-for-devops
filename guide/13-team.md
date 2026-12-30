@@ -29,17 +29,18 @@ A kitchen has a simple rule: what you use every day is at the front. In Terrafor
 |---|---|---|
 | [modules](../capstone/modules) | Seven building blocks: vpc, web, s3-bucket, eks, database, orders, pod-identity | When you improve one |
 | [bootstrap](../capstone/bootstrap) | The state bucket, and the roles for GitHub Actions | Once |
-| [domain](../capstone/domain) | The DNS zone and the certificate | Once, and you keep it |
+| [domain](../capstone/domain) | Optional: the DNS zone and the certificate | Once, and you keep it |
 | [infra](../capstone/infra) | Network, servers, cluster, database, queue | Rarely |
 | [platform](../capstone/platform) | Software on the cluster | Often |
 | [edge](../capstone/edge) | CloudFront, firewall and alarms | Sometimes |
 | [policy](../capstone/policy) | Rules that every plan must follow | Rarely |
 
-Five of these are **layers**, each with its own state:
+Five of these are **layers**, each with its own state. `domain` is [optional](optional-domain.md):
 
 ```mermaid
 flowchart LR
-  bootstrap --> domain --> infra --> platform --> edge
+  bootstrap --> infra --> platform --> edge
+  bootstrap -.-> domain["domain (optional)"] -.-> infra
 ```
 
 You build from left to right, and destroy from right to left.

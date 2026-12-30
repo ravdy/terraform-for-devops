@@ -1,8 +1,13 @@
+# The zone and the certificate exist only if you use a domain of your own.
 data "aws_route53_zone" "this" {
+  count = local.use_domain ? 1 : 0
+
   name = var.domain_name
 }
 
 data "aws_acm_certificate" "this" {
+  count = local.use_domain ? 1 : 0
+
   domain      = var.domain_name
   statuses    = ["ISSUED"]
   most_recent = true
@@ -21,6 +26,8 @@ data "aws_cloudfront_origin_request_policy" "all_viewer" {
 }
 
 locals {
+  use_domain = var.domain_name != null
+
   # One entry for each public site. Everything else in this layer follows this map.
   sites = {
     store = {
@@ -36,9 +43,9 @@ locals {
 
 # Names for the load balancers themselves, so their certificate matches.
 resource "aws_route53_record" "origin" {
-  for_each = local.sites
+  for_each = local.use_domain ? local.sites : {}
 
-  zone_id = data.aws_route53_zone.this.zone_id
+  zone_id = data.aws_route53_zone.this[0].zone_id
   name    = "${each.key}-origin.${var.domain_name}"
   type    = "CNAME"
   records = [each.value.origin]
@@ -51,18 +58,19 @@ resource "aws_cloudfront_distribution" "site" {
   enabled         = true
   is_ipv6_enabled = true
   comment         = "${local.name} ${each.key}"
-  aliases         = ["${each.key}.${var.domain_name}"]
+  aliases         = local.use_domain ? ["${each.key}.${var.domain_name}"] : null
   price_class     = "PriceClass_200"
   web_acl_id      = aws_wafv2_web_acl.edge.arn
 
   origin {
     origin_id   = "load-balancer"
-    domain_name = aws_route53_record.origin[each.key].fqdn
+    domain_name = local.use_domain ? aws_route53_record.origin[each.key].fqdn : each.value.origin
 
     custom_origin_config {
-      http_port              = 80
-      https_port             = 443
-      origin_protocol_policy = "https-only"
+      http_port  = 80
+      https_port = 443
+      # Without a domain, the load balancers have no certificate and speak plain HTTP.
+      origin_protocol_policy = local.use_domain ? "https-only" : "http-only"
       origin_ssl_protocols   = ["TLSv1.2"]
     }
   }
@@ -89,9 +97,11 @@ resource "aws_cloudfront_distribution" "site" {
   }
 
   viewer_certificate {
-    acm_certificate_arn      = data.aws_acm_certificate.this.arn
-    minimum_protocol_version = "TLSv1.2_2021"
-    ssl_support_method       = "sni-only"
+    # Without a domain, visitors use CloudFront's own address and certificate.
+    cloudfront_default_certificate = local.use_domain ? null : true
+    acm_certificate_arn            = one(data.aws_acm_certificate.this[*].arn)
+    minimum_protocol_version       = local.use_domain ? "TLSv1.2_2021" : null
+    ssl_support_method             = local.use_domain ? "sni-only" : null
   }
 
   restrictions {
@@ -103,9 +113,9 @@ resource "aws_cloudfront_distribution" "site" {
 
 # The names that people type.
 resource "aws_route53_record" "site" {
-  for_each = aws_cloudfront_distribution.site
+  for_each = local.use_domain ? aws_cloudfront_distribution.site : {}
 
-  zone_id = data.aws_route53_zone.this.zone_id
+  zone_id = data.aws_route53_zone.this[0].zone_id
   name    = "${each.key}.${var.domain_name}"
   type    = "A"
 

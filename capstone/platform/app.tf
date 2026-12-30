@@ -209,7 +209,12 @@ resource "kubernetes_ingress_v1" "store" {
     }
   }
 
+  # Done only when the load balancer has an address.
   wait_for_load_balancer = true
+
+  timeouts {
+    create = "15m"
+  }
 
   # On destroy, the controller must outlive the Ingress so it can delete the load balancer.
   depends_on = [helm_release.lbc]

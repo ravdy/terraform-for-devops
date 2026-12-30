@@ -8,6 +8,7 @@ This is the reference guide and the code for the course. Every lecture has its o
 
 **New here?** Start with [lecture 1.3, Set up and get the most from this course](guide/01-start-here.md#13-set-up-and-get-the-most-from-this-course).
 **Looking for a command?** See the [command reference](guide/command-reference.md).
+**Have a domain name?** You don't need one, but you can [use it](guide/optional-domain.md).
 
 ## What you will be able to do
 
@@ -35,7 +36,7 @@ Cloud engineers, DevOps engineers and system administrators who know the main AW
 | An AWS account used only for learning, with a budget alert | | Module 2 |
 | [kubectl](https://kubernetes.io/docs/tasks/tools/) | 1.35 to 1.37 | Module 9 |
 | [Docker](https://docs.docker.com/get-started/get-docker/) | Any recent version | Module 11 |
-| A domain name | | Module 12 |
+| Optional: a [domain name](guide/optional-domain.md) | | Module 12 |
 | A [GitHub](https://github.com) account | | Module 13 |
 | An [HCP Terraform](https://app.terraform.io) account | | Lecture 13.5 |
 
@@ -64,12 +65,12 @@ On Windows, run the `bash` commands in Git Bash, which comes with Git.
 
 The hours are our estimate. They include the time to build and delete each lab, and assume one sitting for each module. The prices are for the Region us-east-1, from December 2026, before tax. Data transfer and usage charges add a little.
 
-**Not in the total**
+**You don't need a domain name.** You open the store at the address of its AWS load balancer, over plain HTTP. An address of your own and HTTPS for it are [an optional step](guide/optional-domain.md):
 
-| Extra | Cost |
+| Optional extra | Cost |
 |---|---|
-| A domain name, for modules 12 to 14 | Depends on the name and the seller. A .com is often $10 to $15 a year. Nothing if you already own one. |
-| The DNS zone for it | $0.50 a month while you keep it |
+| A domain name | Depends on the name and the seller. A .com is often $10 to $15 a year. |
+| Its DNS zone | $0.50 a month while you keep it |
 
 **What costs real money is forgetting.** The complete project costs about $0.36 an hour, so one forgotten night is about $4, and a full day is about $8.50.
 
@@ -217,7 +218,7 @@ The course has 102 lectures in 14 modules.
 - [11.9 Run a task after apply](guide/11-safe-data.md#119-run-a-task-after-apply)
 - [11.10 Recap and practice](guide/11-safe-data.md#1110-recap-and-practice)
 
-### [Module 12: Advanced patterns, with a domain, CloudFront and alarms](guide/12-advanced-patterns.md)
+### [Module 12: Advanced patterns, with CloudFront and alarms](guide/12-advanced-patterns.md)
 
 - [12.1 Apply in two steps](guide/12-advanced-patterns.md#121-apply-in-two-steps)
 - [12.2 Values known only after apply](guide/12-advanced-patterns.md#122-values-known-only-after-apply)
@@ -266,6 +267,7 @@ This is teaching code. It is checked with `terraform validate` and module tests,
 
 - The GitHub apply role has administrator access.
 - The edge layer expects `infra` and `platform` in us-east-1.
+- Without a domain, the load balancers use plain HTTP, and the firewall protects only the CloudFront addresses.
 - The store has no sign-in and takes no payment. Anybody who can open it can place an order, and each order sends an email. The back office is only a placeholder page.
 - The order service signs in to PostgreSQL as the database administrator.
 - `cloudfront_only` allows the addresses that all CloudFront customers share. A secret header would be stricter.

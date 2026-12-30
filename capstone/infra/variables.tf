@@ -90,6 +90,11 @@ variable "cloudfront_only" {
   description = "Close the load balancer to everyone except CloudFront. Turn on after capstone/edge is running."
   type        = bool
   default     = false
+
+  validation {
+    condition     = !var.cloudfront_only || var.domain_name != null
+    error_message = "cloudfront_only needs domain_name, because CloudFront connects over HTTPS."
+  }
 }
 
 variable "shop_email" {

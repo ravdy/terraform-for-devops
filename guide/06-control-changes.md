@@ -287,7 +287,7 @@ terraform plan
 terraform plan -var="certificate_arn=arn:aws:acm:us-east-1:111122223333:certificate/example"
 ```
 
-Only the second plan has a `redirect` block. The certificate is made up, so don't apply it. You get a real one in module 12.
+Only the second plan has a `redirect` block. The certificate is made up, so don't apply it. A real one needs a domain, which is [optional](optional-domain.md) in this course.
 
 **A rule of thumb:** if you can write a block by hand, do that. Dynamic blocks are harder to read.
 

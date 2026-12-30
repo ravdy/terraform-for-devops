@@ -4,11 +4,9 @@
 
 You solve problems that come up in every large project: values that nobody knows yet, two Regions, and one map that drives everything.
 
-**Code:** [domain](../capstone/domain), [edge](../capstone/edge), [infra](../capstone/infra) and [platform](../capstone/platform) · **Cost:** about $0.36 an hour, plus $0.50 a month for the DNS zone and the price of a domain name
+**Code:** [labs/12-two-steps](../labs/12-two-steps), [labs/12-two-regions](../labs/12-two-regions), [edge](../capstone/edge) and [domain](../capstone/domain) · **Cost:** almost nothing for lectures 12.1, 12.2 and 12.4. About $0.36 an hour for 12.3 and from 12.5 on, while `infra` and `platform` are running.
 
-**Before you start:** you need a domain name that you own. The examples use `dev.example.com`. **Use your own domain wherever you see it.** From lecture 12.4 on, `infra` and `platform` must be running too.
-
-No domain? You can still read along, and do lecture 12.7 and the practice in the console.
+**You don't need a domain name.** You reach the store through the address of its AWS load balancer. Do you have a domain and want your own address with HTTPS? Then follow the optional page [Your own domain](optional-domain.md) after lecture 12.4.
 
 **Lectures**
 
@@ -25,39 +23,52 @@ No domain? You can still read along, and do lecture 12.7 and the practice in the
 
 **New term: -target.** An option that limits Terraform to one resource and what it depends on.
 
-We want an address such as `store.dev.example.com`, and a certificate for it. The certificate is given out only if the domain really points to your DNS zone. You have to enter that at the company where you bought the domain. And you can do it only after the zone exists. So nobody can do this in a single step.
+A supplier sends you a price list, and your project needs it. But the supplier uploads it to your bucket, and your project creates the bucket. So the bucket has to come first, then a person does something, and then comes the rest. Nobody can do this in a single step.
 
 It is like a passport for a new address: first you move, then you can apply.
 
-**Step 1.** Enter your domain in `capstone/domain/envs/dev.tfvars`. If you haven't entered your state bucket yet, do that first, as in [lecture 8.1](08-environments-and-quality.md#81-dev-and-prod-from-the-same-code).
+The project is small. From [labs/12-two-steps](../labs/12-two-steps/main.tf):
 
 ```hcl
-domain_name = "dev.example.com"
+# A supplier uploads this file. Until then, reading it fails.
+data "aws_s3_object" "prices" {
+  bucket = aws_s3_bucket.inbox.bucket
+  key    = "prices.csv"
+}
 ```
 
-**Step 2. Create only the zone**
+**Step 1. Create only the bucket**
 
 ```bash
-cd capstone/domain      # from the top of the repository
-terraform init -backend-config=envs/dev.backend.hcl
-terraform apply -var-file=envs/dev.tfvars -target=aws_route53_zone.this      # 1 to add
-terraform output name_servers
+cd labs/12-two-steps    # from the top of the repository
+terraform init
+terraform apply -target=aws_s3_bucket.inbox      # 1 to add
 ```
 
 Terraform warns you that the result may be incomplete. That is right, and it is what we want here.
 
-**Step 3. Enter the four name servers** where you manage the domain:
-
-- For a main domain, such as `example.com`, replace its name servers.
-- For a part of one, such as `dev.example.com`, add a record of type **NS** for `dev` with all four values.
-
-**Step 4. Wait** until this shows the four AWS servers. It can take minutes, or sometimes a day:
+**Step 2. Be impatient.** Run a full plan before the file is there:
 
 ```bash
-dig +short NS dev.example.com
+terraform plan
 ```
 
-On Windows without `dig`, use `nslookup -type=NS dev.example.com`.
+It fails, because it can't read `prices.csv`.
+
+**Step 3. Play the supplier,** and upload the file:
+
+```bash
+echo "running shoes,60" > prices.csv
+aws s3 cp prices.csv "s3://$(terraform output -raw inbox)/prices.csv" --region us-east-1
+```
+
+If `output` says that there are no outputs yet, find the bucket's name with `terraform state show aws_s3_bucket.inbox`.
+
+**Step 4. Now the full apply**
+
+```bash
+terraform apply         # 1 to add
+```
 
 **When is `-target` right?**
 
@@ -68,52 +79,21 @@ On Windows without `dig`, use `nslookup -type=NS dev.example.com`.
 
 **Always run a full plan afterwards.** Otherwise your code and AWS drift apart, and nobody notices.
 
-This project has its own state, because you destroy the rest often and should keep the zone. A new zone gets new name servers, and you would have to enter them again.
+Clean up with `terraform destroy`, and delete `prices.csv`.
 
-**Read more:** [Resource targeting](https://developer.hashicorp.com/terraform/cli/commands/plan) · [aws_route53_zone](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route53_zone)
+**Another example** is a domain name. You create the DNS zone, enter its name servers where you bought the domain, and only then continue. See [Your own domain](optional-domain.md).
+
+**Read more:** [Resource targeting](https://developer.hashicorp.com/terraform/cli/commands/plan) · [aws_s3_object data source](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/s3_object)
 
 ## 12.2 Values known only after apply
 
 **New term: unknown value.** A value that Terraform can't know during the plan, because AWS hasn't made it yet.
 
-To prove that the domain is yours, AWS gives you a secret record to publish. How do you loop over a record that doesn't exist yet? You will meet this question often, and it has a simple rule.
+You want to loop over something that doesn't exist yet. How can Terraform plan that? You will meet this question often, and it has a simple rule.
 
 You can address an envelope before you know what goes inside. **The key is the address, so Terraform needs it now. The value is what goes inside, and that can wait.**
 
-From [domain/main.tf](../capstone/domain/main.tf):
-
-```hcl
-resource "aws_route53_record" "validation" {
-  for_each = {
-    for o in aws_acm_certificate.this.domain_validation_options : o.domain_name => o
-    if !startswith(o.domain_name, "*.") # the wildcard needs the same record
-  }
-
-  zone_id = aws_route53_zone.this.zone_id
-  name    = each.value.resource_record_name
-  type    = each.value.resource_record_type
-  records = [each.value.resource_record_value]
-  ttl     = 60
-}
-```
-
-The key is `o.domain_name`. You wrote it yourself, so it is known. The name and value of the record come from AWS, so they are unknown, and that is fine.
-
-**Look at the plan.** Don't apply yet:
-
-```bash
-cd capstone/domain      # from the top of the repository
-terraform plan -var-file=envs/dev.tfvars      # 3 to add
-```
-
-```text
-  # aws_route53_record.validation["dev.example.com"] will be created
-      + name    = (known after apply)
-```
-
-The address in the first line is complete. Only the inside is unknown.
-
-**See it fail.** Create `practice/12-unknown/main.tf`:
+**See it fail.** This needs no AWS account. Create `practice/12-unknown/main.tf`:
 
 ```hcl
 resource "terraform_data" "server" {
@@ -142,6 +122,40 @@ The ID doesn't exist yet, so Terraform can't say what the copy is called. Now us
 
 Plan again, and it works. **The rule: names you wrote are keys, and IDs from AWS are values.**
 
+**A real example.** To get a certificate for HTTPS, you prove that a domain is yours. AWS gives you a secret record, and you publish it. From [domain/main.tf](../capstone/domain/main.tf):
+
+```hcl
+resource "aws_route53_record" "validation" {
+  for_each = {
+    for o in aws_acm_certificate.this.domain_validation_options : o.domain_name => o
+    if !startswith(o.domain_name, "*.") # the wildcard needs the same record
+  }
+
+  zone_id = aws_route53_zone.this.zone_id
+  name    = each.value.resource_record_name
+  type    = each.value.resource_record_type
+  records = [each.value.resource_record_value]
+  ttl     = 60
+}
+```
+
+The key is `o.domain_name`. You wrote it yourself, so it is known. The name and value of the record come from AWS, so they are unknown, and that is fine.
+
+**Look at its plan.** You can do this without owning a domain, because a plan creates nothing. If you haven't entered your state bucket yet, do that first, as in [lecture 8.1](08-environments-and-quality.md#81-dev-and-prod-from-the-same-code).
+
+```bash
+cd capstone/domain      # from the top of the repository
+terraform init -backend-config=envs/dev.backend.hcl
+terraform plan -var="domain_name=dev.example.com"      # 4 to add. Don't apply.
+```
+
+```text
+  # aws_route53_record.validation["dev.example.com"] will be created
+      + name    = (known after apply)
+```
+
+The address in the first line is complete. Only the inside is unknown.
+
 **Read more:** [for_each limitations](https://developer.hashicorp.com/terraform/language/meta-arguments/for_each) · [aws_acm_certificate](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/acm_certificate)
 
 ## 12.3 Resources that only wait
@@ -151,7 +165,34 @@ Plan again, and it works. **The rule: names you wrote are keys, and IDs from AWS
 - **Waiter resource:** a resource that creates nothing, and is done when something else is ready.
 - **timeouts block:** says how long Terraform waits.
 
-The record is published. Now AWS checks it, and that takes a few minutes. If CloudFront asks for the certificate too early, it gets an error. Somebody has to wait at the oven and call when the bread is ready.
+AWS often says "done" before something is ready. If the next step starts too early, it fails. Somebody has to wait at the oven and call when the bread is ready.
+
+**Some resources can wait by themselves.** You used one in lecture 10.7. The Ingress is created in a second, but its load balancer needs a few minutes. From [platform/app.tf](../capstone/platform/app.tf):
+
+```hcl
+  # Done only when the load balancer has an address.
+  wait_for_load_balancer = true
+
+  timeouts {
+    create = "15m"
+  }
+```
+
+- Without the wait, the output `store_url` would have no address to show.
+- `timeouts` gives up after 15 minutes, so a broken setup doesn't hang forever. Many slow resources have this block, such as databases and clusters. Their documentation lists the default.
+
+**Watch it wait.** `infra` and `platform` must be running. The store is offline for a few minutes, and gets a new address:
+
+```bash
+cd capstone/platform    # from the top of the repository
+terraform apply -var-file=envs/dev.tfvars -replace=kubernetes_ingress_v1.store
+```
+
+```text
+kubernetes_ingress_v1.store: Still creating...
+```
+
+**Other resources do nothing but wait.** AWS needs a few minutes to check a new certificate. From [domain/main.tf](../capstone/domain/main.tf):
 
 ```hcl
 # Creates nothing. It waits until the certificate is issued.
@@ -167,71 +208,50 @@ resource "aws_acm_certificate_validation" "this" {
 }
 ```
 
-You learn about the `provider` line in the next lecture.
-
-- **Use the ARN from the waiter,** not from the certificate. Then everything that follows waits too. Our output does that: `aws_acm_certificate_validation.this.certificate_arn`.
-- `timeouts` gives it 45 minutes. Many slow resources have this block, such as databases and clusters. Their documentation lists the default.
-
-**Watch it wait**
-
-```bash
-cd capstone/domain      # from the top of the repository
-terraform apply -var-file=envs/dev.tfvars      # 3 to add
-```
-
-```text
-aws_acm_certificate_validation.this: Still creating...
-```
-
-It usually takes a few minutes. If it waits much longer, stop it with Ctrl+C, check the name servers from lecture 12.1 with `dig`, and apply again. Terraform carries on where it stopped.
-
-Leave the record where it is. AWS uses it to renew the certificate.
+You learn about the `provider` line in the next lecture. **Use the ARN from the waiter,** not from the certificate. Then everything that follows waits too. You see this one run if you set up [your own domain](optional-domain.md).
 
 **Need a wait that no resource offers?** Don't reach for a fixed sleep. Look for a waiter in the provider first, because it knows when the thing is really ready.
 
-**Read more:** [aws_acm_certificate_validation](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/acm_certificate_validation) · [Timeouts](https://developer.hashicorp.com/terraform/language/resources/configure)
+**Read more:** [kubernetes_ingress_v1](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/ingress_v1) · [aws_acm_certificate_validation](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/acm_certificate_validation) · [Timeouts](https://developer.hashicorp.com/terraform/language/resources/configure)
 
 ## 12.4 Work in two Regions
 
 **New term: provider alias.** A second configuration of the same provider, with a name.
 
-Your servers can be anywhere, for example in Ireland. But CloudFront accepts certificates only from us-east-1. One project, two Regions. How do you say which resource goes where?
+Your company works in us-east-1, but wants a copy of its reports in Ireland. One project, two Regions. How do you say which resource goes where?
 
 Think of two phones, one for each country. Before you call, you choose one.
 
-From [domain/main.tf](../capstone/domain/main.tf):
+From [labs/12-two-regions](../labs/12-two-regions/main.tf):
 
 ```hcl
+# The default. Everything uses it, unless you say something else.
 provider "aws" {
-  region = var.region
-```
-
-```hcl
-# CloudFront only accepts certificates from us-east-1.
-provider "aws" {
-  alias  = "us_east_1"
   region = "us-east-1"
+}
+
+# The second one has a name.
+provider "aws" {
+  alias  = "ireland"
+  region = "eu-west-1"
+}
 ```
 
-The first one has no alias, so it is the default. A resource that needs the other one says so:
+**A resource** that needs the second one says so:
 
 ```hcl
-resource "aws_acm_certificate" "this" {
-  provider = aws.us_east_1
-```
+resource "aws_s3_bucket" "reports_copy" {
+  provider = aws.ireland
 
-**A second certificate** for the load balancers is created only if they are in another Region:
-
-```hcl
-resource "aws_acm_certificate" "regional" {
-  count = var.region == "us-east-1" ? 0 : 1
+  bucket_prefix = "tfcourse-reports-copy-"
+}
 ```
 
 **For a whole module,** hand the provider over with `providers`:
 
 ```hcl
 module "logs_in_ireland" {
-  source = "../modules/s3-bucket"
+  source = "../../capstone/modules/s3-bucket"
 
   providers = {
     aws = aws.ireland
@@ -241,40 +261,21 @@ module "logs_in_ireland" {
 }
 ```
 
-**See it in a plan.** Nothing is created:
+**Try it**
 
 ```bash
-cd capstone/domain      # from the top of the repository
-terraform plan -var-file=envs/dev.tfvars -var="region=eu-west-1"
+cd labs/12-two-regions  # from the top of the repository
+terraform init
+terraform apply         # 6 to add
+terraform output regions
+terraform destroy
 ```
 
-A second certificate and its waiter appear.
+You see `us-east-1` for one bucket, and `eu-west-1` for the other.
 
-**Other uses:** a second AWS account, or a backup in another Region. For a single resource in another Region, version 6 of the AWS provider also has a shorter way: most resources accept `region = "us-east-1"` directly. For another account you still need an alias.
+**Where you need it at work:** a second AWS account, a backup in another Region, or a service that insists on one Region. CloudFront, for example, accepts certificates only from us-east-1, wherever your servers are. That is why [domain/main.tf](../capstone/domain/main.tf) has an alias too.
 
-**Now use the certificate.** The other layers look it up with a data source, but only when you set a domain. Add this line to `envs/dev.tfvars` in **both** `capstone/infra` and `capstone/platform`:
-
-```hcl
-domain_name = "dev.example.com"
-```
-
-Apply infra first, then platform:
-
-```bash
-cd capstone/infra       # from the top of the repository
-terraform apply -var-file=envs/dev.tfvars
-cd ../platform
-terraform apply -var-file=envs/dev.tfvars
-```
-
-`infra` shows a warning from its check, because `web.dev.example.com` doesn't exist yet. You create it in the next lecture. Test the certificate already now, in `capstone/platform`:
-
-```bash
-LB=$(terraform output -raw store_load_balancer)
-curl -I --connect-to "::$LB:443" https://store.dev.example.com      # HTTP/2 200
-```
-
-> The edge layer in this course works with `infra` and `platform` in us-east-1 only.
+**Good to know:** for a single resource in another Region, version 6 of the AWS provider also has a shorter way. Most resources accept `region = "eu-west-1"` directly. For another account you still need an alias.
 
 **Read more:** [Provider alias](https://developer.hashicorp.com/terraform/language/block/provider) · [Providers in modules](https://developer.hashicorp.com/terraform/language/modules/develop/providers)
 
@@ -282,7 +283,7 @@ curl -I --connect-to "::$LB:443" https://store.dev.example.com      # HTTP/2 200
 
 **New term: map of objects.** A map in which every item has several settings.
 
-We have two sites: the store for customers, and a page for staff. Each needs a CloudFront distribution and two DNS records. A third one comes next month. If you write this once per site, you have the same code three times.
+We have two sites: the store for customers, and a page for staff. Each needs a CloudFront distribution, alarms, and with a domain also DNS records. A third one comes next month. If you write this once per site, you have the same code three times.
 
 Instead you write a short list of what is different, like a menu. Everything else follows from it. From [edge/cdn.tf](../capstone/edge/cdn.tf):
 
@@ -299,19 +300,7 @@ Instead you write a short list of what is different, like a menu. Everything els
   }
 ```
 
-**Three resources use the same map.** The key becomes the name, and the value has the settings:
-
-```hcl
-resource "aws_route53_record" "origin" {
-  for_each = local.sites
-
-  zone_id = data.aws_route53_zone.this.zone_id
-  name    = "${each.key}-origin.${var.domain_name}"
-  type    = "CNAME"
-  records = [each.value.origin]
-  ttl     = 60
-}
-```
+**The resources use the map.** The key becomes the name, and the value has the settings:
 
 ```hcl
 resource "aws_cloudfront_distribution" "site" {
@@ -320,26 +309,39 @@ resource "aws_cloudfront_distribution" "site" {
   enabled         = true
   is_ipv6_enabled = true
   comment         = "${local.name} ${each.key}"
-  aliases         = ["${each.key}.${var.domain_name}"]
+```
+
+The output follows it too. From [edge/outputs.tf](../capstone/edge/outputs.tf):
+
+```hcl
+  value = {
+    for k, d in aws_cloudfront_distribution.site :
+    k => local.use_domain ? "https://${k}.${var.domain_name}" : "https://${d.domain_name}"
+  }
 ```
 
 CloudFront is a network of servers around the world. It keeps copies of your pages close to your visitors. Orders, under `/api/*`, are never kept.
 
-**Deploy it.** Set `domain_name` and `alert_email` in `capstone/edge/envs/dev.tfvars`, then:
+**Deploy it.** `infra` and `platform` must be running. Set `alert_email` in `capstone/edge/envs/dev.tfvars`, then:
 
 ```bash
 cd capstone/edge        # from the top of the repository
 terraform init -backend-config=envs/dev.backend.hcl
-terraform apply -var-file=envs/dev.tfvars      # 16 to add
+terraform apply -var-file=envs/dev.tfvars      # 12 to add
 terraform output urls
 ```
 
-This takes a few minutes. Open both addresses. You also get an email from AWS. Click its link, because you need it in lecture 12.7.
+This takes a few minutes. Open both addresses. They end in `cloudfront.net`, and CloudFront gives you HTTPS for them, with no domain and no extra work. The addresses of the load balancers still work too, over plain HTTP.
 
-**See the copies work.** Run this twice. First `x-cache` says `Miss`, then `Hit`:
+If you see an error page at first, wait a few minutes and try again.
+
+You also get an email from AWS. Click its link, because you need it in lecture 12.7.
+
+**See the copies work.** Use the `store` address from the output. Run the last line twice. First `x-cache` says `Miss`, then `Hit`:
 
 ```bash
-curl -sI https://store.dev.example.com | grep -i x-cache
+STORE=https://YOUR_ADDRESS.cloudfront.net
+curl -sI "$STORE" | grep -i x-cache
 ```
 
 **After you change a page,** visitors may see the old copy for up to a day. Clear it:
@@ -388,26 +390,14 @@ You know dynamic blocks from lecture 6.4. There we used one to switch a block on
 **Test it, on your own site only.** This sends a harmless example of an attack:
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" -G https://store.dev.example.com/ \
+STORE=https://YOUR_ADDRESS.cloudfront.net
+curl -s -o /dev/null -w "%{http_code}\n" -G "$STORE/" \
   --data-urlencode "q=<script>alert(1)</script>"
 ```
 
 You should see `403`, which means forbidden.
 
-**Close the way around it.** The load balancers still have public addresses of their own. Add this line to `envs/dev.tfvars` in **both** `capstone/infra` and `capstone/platform`:
-
-```hcl
-cloudfront_only = true
-```
-
-```bash
-cd capstone/infra       # from the top of the repository
-terraform apply -var-file=envs/dev.tfvars
-cd ../platform
-terraform apply -var-file=envs/dev.tfvars
-```
-
-Now they accept traffic only from CloudFront's addresses. All CloudFront customers share those, so a secret header would be stricter still.
+**Know the gap.** The firewall sits at CloudFront. Whoever uses the address of the load balancer directly goes around it. For a course that is fine. For a real site you close this way, with the setting `cloudfront_only`. It needs a domain, because CloudFront should then talk to the load balancer over HTTPS. See [Your own domain](optional-domain.md#step-6-close-the-way-around-the-firewall).
 
 **Read more:** [Dynamic blocks](https://developer.hashicorp.com/terraform/language/expressions/dynamic-blocks) · [aws_wafv2_web_acl](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/wafv2_web_acl)
 
@@ -499,7 +489,7 @@ You get one email now, and a second one that says OK after CloudWatch has looked
 
 1. In `capstone/edge/cdn.tf`, add a site called `admin`. It uses the same load balancer as `web`, and has an alarm at 5% for `5xxErrorRate`.
 2. Predict: how many resources are added? Name them.
-3. Plan, and compare. Then apply, and open `https://admin.dev.example.com`.
+3. Plan, and compare. Then apply, and open the new address from `terraform output urls`.
 4. Remove the site again, and apply.
 
 <details>
@@ -512,11 +502,11 @@ You get one email now, and a second one that says OK after CloudWatch has looked
     }
 ```
 
-4 to add: the distribution, two DNS records and one alarm. 1 to change: the dashboard. The certificate already covers the new name, because it is for `*.dev.example.com`.
+2 to add: the distribution and one alarm. 1 to change: the dashboard. With your own domain it is 4 to add, because two DNS records come with it.
 
 </details>
 
-**If you are stopping here,** destroy `edge`, then `platform`, then `infra`, and keep `domain`. The commands are in [lecture 14.2](14-finish.md#142-clean-up-and-next-steps).
+**If you are stopping here,** destroy `edge`, then `platform`, then `infra`. The commands are in [lecture 14.2](14-finish.md#142-clean-up-and-next-steps).
 
 **Next:** in module 13 you run all of this in a team.
 

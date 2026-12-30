@@ -77,7 +77,7 @@ See [lecture 2.3](02-first-resource.md#23-read-a-plan-like-an-engineer) and [lec
 
 ## Switch environment
 
-Run these in `capstone/infra`, `platform`, `edge` or `domain`:
+Run these in `capstone/infra`, `platform` or `edge`:
 
 ```bash
 # Dev

@@ -1,6 +1,9 @@
 output "urls" {
   description = "Public addresses of the sites"
-  value       = { for k in keys(local.sites) : k => "https://${k}.${var.domain_name}" }
+  value = {
+    for k, d in aws_cloudfront_distribution.site :
+    k => local.use_domain ? "https://${k}.${var.domain_name}" : "https://${d.domain_name}"
+  }
 }
 
 output "distribution_ids" {
