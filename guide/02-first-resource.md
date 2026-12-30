@@ -1,4 +1,4 @@
-[← Module 1](01-meet-terraform.md) · [Course home](../README.md) · [Command reference](command-reference.md) · [Module 3 →](03-terraform-language.md)
+[← Module 1](01-start-here.md) · [Course home](../README.md) · [Command reference](command-reference.md) · [Module 3 →](03-terraform-language.md)
 
 # Module 2: Your first resource
 
@@ -264,4 +264,4 @@ Type `yes`. The bucket is gone, but you still have the code, so `terraform apply
 
 ---
 
-[← Module 1](01-meet-terraform.md) · [Course home](../README.md) · [Command reference](command-reference.md) · [Module 3 →](03-terraform-language.md)
+[← Module 1](01-start-here.md) · [Course home](../README.md) · [Command reference](command-reference.md) · [Module 3 →](03-terraform-language.md)
