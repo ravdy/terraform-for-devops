@@ -33,7 +33,7 @@ Cloud engineers, DevOps engineers and system administrators who know the main AW
 | [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) | 2.32.0 or later | Module 1 |
 | [VS Code](https://code.visualstudio.com), with the HashiCorp Terraform extension | Any recent version | Module 1 |
 | [Git](https://git-scm.com/downloads) | Any recent version | Module 1 |
-| An AWS account used only for learning, with a budget alert | | Module 2 |
+| An AWS account used only for learning, with a budget alert. For a new one, choose [Sign up for AWS (advanced)](https://docs.aws.amazon.com/accounts/latest/reference/sign-up-for-aws.html). | | Module 2 |
 | [kubectl](https://kubernetes.io/docs/tasks/tools/) | 1.35 to 1.37 | Module 9 |
 | [Docker](https://docs.docker.com/get-started/get-docker/) | Any recent version | Module 11 |
 | Optional: a [domain name](guide/optional-domain.md) | | Module 12 |

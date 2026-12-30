@@ -58,7 +58,7 @@ Don't worry about the details yet. Every box in this picture is something that y
 |---|---|---|
 | Terraform, the AWS CLI, VS Code and Git | Module 1 | Free |
 | A GitHub account | Module 1 to follow along, module 13 to use it | Free |
-| An AWS account used only for learning | Module 2 | See below |
+| An AWS account used only for learning. For a new one, choose [Sign up for AWS (advanced)](https://docs.aws.amazon.com/accounts/latest/reference/sign-up-for-aws.html). | Module 2 | See below |
 | kubectl, to look inside a Kubernetes cluster | Module 9 | Free |
 | Docker, to build an app image | Module 11 | Free for personal use |
 | Optional: a domain name | Module 12 | Extra. You can finish the whole course without one. |

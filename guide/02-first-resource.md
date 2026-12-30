@@ -25,6 +25,8 @@ In module 1, Terraform worked on your own computer. AWS first wants to know who 
 
 **Step 1. Prepare the account.** Use an AWS account that is only for learning.
 
+> **Creating a new account? Choose "Sign up for AWS (advanced)".** AWS also offers "Sign up for AWS (new)". That one has no root user, doesn't let you create users who can open the console, and chooses the Region for you, so the steps below don't work there. If you already have such an account, activate its advanced features first, or create an advanced account for this course. See [the two ways to sign up](https://docs.aws.amazon.com/accounts/latest/reference/sign-up-for-aws.html).
+
 1. Sign in as the root user and turn on multi-factor authentication (MFA).
 2. Open **IAM**, then **Users**, then **Create user**. Name it `admin` and give it access to the console.
 3. Attach the policy **AdministratorAccess**. It is a very broad permission, and it is reasonable only because this is a learning account.
