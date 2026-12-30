@@ -1,16 +1,22 @@
+# Your own code while you follow the course
+practice/
+
+# Terraform's working files. State and saved plans can contain secrets.
 .terraform/
-*.tfstate*
+*.tfstate
+*.tfstate.*
 *.tfplan
-*.auto.tfvars*
-terraform.tfvars*
-generated/
-crash*.log
-.env*
-*.pem
+crash.log
+crash.*.log
+debug.log
+
+# Your own values for the labs
+labs/**/terraform.tfvars
+labs/**/backend.hcl
+
+# Modules have no lock file. The projects that use them do.
+capstone/modules/**/.terraform.lock.hcl
+
 .DS_Store
-*.tfbackend
-backend.tf
-*.tfvars.json
-*.tfplan.*
-*.backup
-backend.retired
+.env
+*.pem

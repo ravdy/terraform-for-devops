@@ -1,0 +1,4 @@
+#!/bin/bash
+dnf install -y nginx
+echo "<h1>${title}</h1><p>Served by $(hostname -f)</p>" > /usr/share/nginx/html/index.html
+systemctl enable --now nginx

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>Store</title></head>
+  <body>
+    <h1>Hello from EKS</h1>
+    <p>Terraform built the network, the cluster, the load balancer and the bucket this page came from.</p>
+    <p id="visits"></p>
+    <script>
+      // Works once the API from module 11 is running. Until then, the line stays empty.
+      fetch("/api/visits", { method: "POST" })
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((d) => { document.getElementById("visits").textContent = `Visits stored in the database: ${d.visits}`; })
+        .catch(() => {});
+    </script>
+  </body>
+</html>
