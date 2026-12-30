@@ -66,14 +66,35 @@ Don't worry about the details yet. Every box in this picture is something that y
 
 **What AWS costs**
 
-| What is running | About, per hour |
-|---|---|
-| Module 1: files on your own computer | Nothing |
-| One server | $0.02 |
-| The web tier: a load balancer with servers | $0.10 |
-| The complete development environment | $0.36, or about $8.50 for a full day |
+**The whole course costs about $6 to $7 in AWS charges, if you delete each lab when you finish it.** If you work quickly it can be $4 to $5. If you take your time, plan for $10.
 
-These are estimates for the Region us-east-1, from December 2026.
+| Module | What is running | Hours | Per hour | Cost |
+|---|---|---|---|---|
+| 1 | Files on your own computer | - | - | Nothing |
+| 2 | Storage buckets | - | - | Nothing, or a few cents |
+| 3 and 4 | One server | 3 | $0.02 | $0.06 |
+| 5 | Network | 2 | $0.05 | $0.10 |
+| 6 | Web tier: a load balancer with servers | 2 | $0.10 | $0.20 |
+| 7 | Web tier, built from modules | 2 | $0.10 | $0.20 |
+| 8 | Plans and tests only | - | - | Nothing |
+| 9 | Kubernetes cluster, database and queue | 1.5 | $0.33 | $0.49 |
+| 10 | The same, plus the store website | 3 | $0.33 | $0.99 |
+| 11 | The same, plus the order service | 3.5 | $0.33 | $1.16 |
+| 12 | Everything, with CloudFront and firewall | 3 | $0.36 | $1.08 |
+| 13 | Everything, run by a pipeline | 3 | $0.36 | $1.08 |
+| 14 | Everything, from an empty account | 3 | $0.36 | $1.08 |
+| | **Total** | **26** | | **About $6.44** |
+
+The hours are our estimate. They include the time to build and delete each lab, and assume one sitting for each module. The prices are for the Region us-east-1, from December 2026, before tax. Data transfer and usage charges add a little.
+
+**Not in the total**
+
+| Extra | Cost |
+|---|---|
+| A domain name, for modules 12 to 14 | Depends on the name and the seller. A .com is often $10 to $15 a year. Nothing if you already own one. |
+| The DNS zone for it | $0.50 a month while you keep it |
+
+**What costs real money is forgetting.** The complete project costs about $0.36 an hour, so one forgotten night is about $4, and a full day is about $8.50.
 
 **Free options**
 
@@ -134,7 +155,13 @@ cd terraform-for-devops
 mkdir practice
 ```
 
-New to Git? Open the [repository](https://github.com/ravdy/terraform-for-devops), choose **Code**, then **Download ZIP**, and unzip it.
+**New to Git?** `git clone` copies the whole repository to your computer, and remembers where it came from. That is why we clone it and don't download it by hand: you use Git again in later modules, and when the guide changes, one command in this folder gets you the newest version:
+
+```bash
+git pull
+```
+
+You don't need a GitHub account to clone it. The commands are the same on macOS, Linux and Windows. On Windows, run them in Git Bash.
 
 | Folder | What it is for |
 |---|---|

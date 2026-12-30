@@ -43,19 +43,35 @@ On Windows, run the `bash` commands in Git Bash, which comes with Git.
 
 ## What it costs
 
-**Most labs cost money for every hour they run. Destroy each one on the day you build it.**
+**The whole course costs about $6 to $7 in AWS charges, if you delete each lab when you finish it.** If you work quickly it can be $4 to $5. If you take your time, plan for $10.
 
-| What is running | About, per hour |
+| Module | What is running | Hours | Per hour | Cost |
+|---|---|---|---|---|
+| 1 | Files on your own computer | - | - | Nothing |
+| 2 | Storage buckets | - | - | Nothing, or a few cents |
+| 3 and 4 | One server | 3 | $0.02 | $0.06 |
+| 5 | Network | 2 | $0.05 | $0.10 |
+| 6 | Web tier: a load balancer with servers | 2 | $0.10 | $0.20 |
+| 7 | Web tier, built from modules | 2 | $0.10 | $0.20 |
+| 8 | Plans and tests only | - | - | Nothing |
+| 9 | Kubernetes cluster, database and queue | 1.5 | $0.33 | $0.49 |
+| 10 | The same, plus the store website | 3 | $0.33 | $0.99 |
+| 11 | The same, plus the order service | 3.5 | $0.33 | $1.16 |
+| 12 | Everything, with CloudFront and firewall | 3 | $0.36 | $1.08 |
+| 13 | Everything, run by a pipeline | 3 | $0.36 | $1.08 |
+| 14 | Everything, from an empty account | 3 | $0.36 | $1.08 |
+| | **Total** | **26** | | **About $6.44** |
+
+The hours are our estimate. They include the time to build and delete each lab, and assume one sitting for each module. The prices are for the Region us-east-1, from December 2026, before tax. Data transfer and usage charges add a little.
+
+**Not in the total**
+
+| Extra | Cost |
 |---|---|
-| Module 1: files on your own computer | Nothing |
-| Module 2: a bucket | Nothing, or a few cents |
-| Modules 3 and 4: one server | $0.02 |
-| Module 5: network | $0.05 |
-| Modules 6 to 8: web tier | $0.10 |
-| Modules 9 to 11: with the cluster, database and queue | $0.33 |
-| Modules 12 to 14: everything | $0.36, or about $8.50 for a full day |
+| A domain name, for modules 12 to 14 | Depends on the name and the seller. A .com is often $10 to $15 a year. Nothing if you already own one. |
+| The DNS zone for it | $0.50 a month while you keep it |
 
-These are estimates for us-east-1, based on prices from December 2026. Data transfer and usage charges add a little. A domain name, a DNS zone ($0.50 a month) and a stored secret ($0.40 a month) are extra.
+**What costs real money is forgetting.** The complete project costs about $0.36 an hour, so one forgotten night is about $4, and a full day is about $8.50.
 
 **Free options**
 
@@ -71,7 +87,7 @@ cd terraform-for-devops
 mkdir practice      # your own code goes here. Git ignores this folder.
 ```
 
-New to Git? Choose **Code**, then **Download ZIP**, at the top of [this page](https://github.com/ravdy/terraform-for-devops), and unzip it.
+Use `git clone`, as shown in [lecture 1.3](guide/01-start-here.md#13-set-up-and-get-the-most-from-this-course). You need Git later in the course anyway, and `git pull` gets you the newest version of these files.
 
 | Folder | What it holds |
 |---|---|
