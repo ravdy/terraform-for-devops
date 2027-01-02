@@ -27,10 +27,14 @@ In module 1, Terraform worked on your own computer. AWS first wants to know who 
 
 > **Creating a new account? Choose "Sign up for AWS (advanced)".** AWS also offers "Sign up for AWS (new)". That one has no root user, doesn't let you create users who can open the console, and chooses the Region for you, so the steps below don't work there. If you already have such an account, activate its advanced features first, or create an advanced account for this course. See [the two ways to sign up](https://docs.aws.amazon.com/accounts/latest/reference/sign-up-for-aws.html).
 
-1. Sign in as the root user and turn on multi-factor authentication (MFA).
-2. Open **IAM**, then **Users**, then **Create user**. Name it `admin` and give it access to the console.
-3. Attach the policy **AdministratorAccess**. It is a very broad permission, and it is reasonable only because this is a learning account.
-4. Turn on MFA for the `admin` user too, then sign in as `admin`.
+1. Sign in to the console as the root user, and turn on multi-factor authentication (MFA).
+2. Open **IAM**, then **Users**, and choose **Create user**.
+3. Enter the name `admin`. Tick the box that gives the user access to the console, and let AWS create the password.
+4. Choose **Attach policies directly**, and tick **AdministratorAccess**. It is a very broad permission, and it is reasonable only because this is a learning account.
+5. Choose **Create user**, and save the sign-in address and the password. AWS shows this password only once.
+6. Sign out, and sign in again as `admin`. Choose a new password if AWS asks for one, and turn on MFA for this user too.
+
+From now on you use `admin`, and leave the root user alone.
 
 **Step 2. Set a budget alert.** Do this before you create anything. Open **Budgets** and create a monthly cost budget with your email address. Choose an amount you would be comfortable losing, such as 20 dollars. A budget sends a warning, but it does **not** stop your resources.
 
@@ -47,6 +51,33 @@ aws sts get-caller-identity
 ```
 
 You should see your account number, and an `Arn` that ends in `user/admin`. If it ends in `root`, run `aws logout` and sign in again as `admin`.
+
+<details>
+<summary><b>The older way: an access key. You don't need it in this course.</b></summary>
+
+You will still see this in many companies and tutorials, so it helps to know it. An access key is a name and a password for programs.
+
+1. In **IAM**, open your user, then **Security credentials**, and choose **Create access key**.
+2. Choose **Command Line Interface (CLI)**, and confirm that you understand the advice to use something better.
+3. Copy both parts. AWS shows the secret part **only once**.
+4. Give them to the AWS CLI. It asks four questions. These are AWS's own example keys, and they don't work:
+
+```bash
+aws configure
+```
+
+```text
+AWS Access Key ID [None]: AKIAIOSFODNN7EXAMPLE
+AWS Secret Access Key [None]: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+Default region name [None]: us-east-1
+Default output format [None]: json
+```
+
+**Why is `aws login` better?** An access key works until somebody deletes it, and it lies on your computer as plain text. Whoever finds it can use your account. `aws login` gives you temporary credentials, which end by themselves.
+
+If you have created a key, delete it again in the same place. Never put one in your code or in Git.
+
+</details>
 
 **Step 4. Tell Terraform where to work.** Create the folder:
 
