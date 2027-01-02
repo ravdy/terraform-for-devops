@@ -263,7 +263,7 @@ In [module 14](guide/14-finish.md) you build the online store yourself, from an 
 - Read every plan before you type `yes`.
 - Delete what costs money, and look at your bill the next day.
 
-This is teaching code. It is checked with `terraform validate` and module tests, but it has not yet been applied to a real AWS account from start to finish. Before you use it for real work, know that:
+This is teaching code. It is checked with `terraform validate` and module tests, and the development environment ran in a real AWS account in January 2027, while the lectures were recorded. The production settings and [the domain steps](guide/optional-domain.md) have not been run there. Before you use it for real work, know that:
 
 - The GitHub apply role has administrator access.
 - The edge layer expects `infra` and `platform` in us-east-1.
