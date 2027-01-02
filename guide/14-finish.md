@@ -4,7 +4,7 @@
 
 You build the complete store from an empty account, and then remove it.
 
-**Finished code:** [capstone](../capstone) · **Cost:** about $0.36 an hour, or $8.50 for a full day
+**Finished code:** [capstone](../capstone) · **Cost:** about $0.36 an hour
 
 **Lectures**
 

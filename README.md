@@ -44,7 +44,7 @@ On Windows, run the `bash` commands in Git Bash, which comes with Git.
 
 ## What it costs
 
-**The whole course costs about $6 to $7 in AWS charges, if you delete each lab when you finish it.** If you work quickly it can be $4 to $5. If you take your time, plan for $10.
+**The complete course costs about $5 to $10 in AWS charges, if you do it properly.** Properly means: delete the resources once you have used each service. Every lab ends with the command for it. Here is our estimate for each module:
 
 | Module | What is running | Hours | Per hour | Cost |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ On Windows, run the `bash` commands in Git Bash, which comes with Git.
 | 14 | Everything, from an empty account | 3 | $0.36 | $1.08 |
 | | **Total** | **26** | | **About $6.44** |
 
-The hours are our estimate. They include the time to build and delete each lab, and assume one sitting for each module. The prices are for the Region us-east-1, from December 2026, before tax. Data transfer and usage charges add a little.
+The hours are our estimate. They include the time to build and delete each lab, and assume one sitting for each module. The prices are for the Region us-east-1, from January 2027, before tax. Data transfer and usage charges add a little.
 
 **You don't need a domain name.** You open the store at the address of its AWS load balancer, over plain HTTP. An address of your own and HTTPS for it are [an optional step](guide/optional-domain.md):
 
@@ -72,12 +72,16 @@ The hours are our estimate. They include the time to build and delete each lab, 
 | A domain name | Depends on the name and the seller. A .com is often $10 to $15 a year. |
 | Its DNS zone | $0.50 a month while you keep it |
 
-**What costs real money is forgetting.** The complete project costs about $0.36 an hour, so one forgotten night is about $4, and a full day is about $8.50.
+**The AWS Free Tier.** New AWS customers get [$100 in credits, and can earn up to $100 more](https://aws.amazon.com/free/) by trying out key services. That is more than this course needs. You choose one of two plans:
 
-**Free options**
+| Plan | Good to know |
+|---|---|
+| Free plan | You aren't charged. It offers only some services, and ends after 6 months or when the credits run out. Check that it includes the ones you need, such as EKS. |
+| Paid plan | All services. Your credits are used first, and after that you pay for what you use. |
+
+**Other free options**
 
 - Module 1 needs no AWS account.
-- New AWS customers get [$100 in credits, and can earn up to $100 more](https://aws.amazon.com/free/).
 - You can watch the expensive modules without building along, and run the [tests that need no AWS account](guide/08-environments-and-quality.md#87-test-without-aws).
 
 ## Get the files
