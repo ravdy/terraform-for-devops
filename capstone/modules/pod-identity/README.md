@@ -32,4 +32,4 @@ module "pod_identity" {
 
 | Name | What it is |
 |---|---|
-| `service_account` | Service account name, available once the permissions are in place |
+| `service_account` | Service account name, available once the permissions are in place. Use this output for your pods, because it waits 20 seconds after the association. |

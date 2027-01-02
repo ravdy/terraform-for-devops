@@ -284,5 +284,6 @@ The code was checked with these versions in December 2026:
 | Kubernetes provider | 3.6.0 |
 | Helm provider | 3.3.0 |
 | Random provider | 3.9.1 |
+| Time provider | 0.14.2 |
 | Conftest | 0.71.1 |
 | Kubernetes on EKS | 1.36 |

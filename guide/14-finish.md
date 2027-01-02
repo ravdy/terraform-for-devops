@@ -140,7 +140,7 @@ api_image_tag = "v1"
 cd ../platform
 terraform init -backend-config=envs/dev.backend.hcl
 terraform validate
-terraform apply -var-file=envs/dev.tfvars      # 22 to add
+terraform apply -var-file=envs/dev.tfvars      # 25 to add
 ```
 
 Compare with the [finished file](../capstone/platform/load_balancer_controller.tf).
@@ -176,7 +176,7 @@ Compare with the [finished file](../capstone/edge/waf.tf). Confirm the email for
 | Press **Buy** | The next order number |
 | Open the `web` address | The back office page |
 | Send the test attack from lecture 12.6 | `403` |
-| Run `terraform plan -var-file=envs/dev.tfvars` in `infra` | No changes, and no warning |
+| Run `terraform plan -var-file=envs/dev.tfvars` in `infra` | `0 to add, 0 to change, 0 to destroy`, and no warning. The page that the check reads is listed too. |
 
 **That's it. You have built it, from an empty account.** Take a picture of the store and the last plan, and show them to somebody.
 

@@ -276,7 +276,7 @@ api_image_tag = "v1"
 
 ```bash
 cd ../platform
-terraform apply -var-file=envs/dev.tfvars      # 7 to add
+terraform apply -var-file=envs/dev.tfvars      # 8 to add
 terraform output store_url
 ```
 

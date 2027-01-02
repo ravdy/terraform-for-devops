@@ -90,6 +90,8 @@ Those copies expire after a short time. Close that terminal when you are done.
 
 **If it worked yesterday but not today,** your session has ended. It lasts 12 hours at most, so run `aws login` again.
 
+**Before a long apply,** such as the cluster in module 9, run `aws login` again as well. Terraform can't always renew a sign-in that ends in the middle of its work. If that happens, sign in and run the same command again. Terraform carries on from its state.
+
 **Read more:** [aws login](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html) · [AWS provider authentication](https://registry.terraform.io/providers/hashicorp/aws/latest/docs)
 
 ## 2.2 Write your first resource

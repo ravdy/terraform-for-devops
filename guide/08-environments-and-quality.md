@@ -218,7 +218,8 @@ It opens the page, and expects the answer 200. The data source inside the block 
 ```hcl
 check "docs_respond" {
   data "http" "docs" {
-    url = "https://developer.hashicorp.com/terraform"
+    url    = "https://developer.hashicorp.com/terraform"
+    method = "HEAD" # ask for the status only, not for the whole page
   }
 
   assert {
@@ -243,7 +244,7 @@ The page returned 200.
 Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
 ```
 
-You get a warning, and the apply still completes. Correct the condition to `200`, and it is quiet.
+You get a warning, and the apply still completes. Above it, Terraform also lists the data source with everything it read. Correct the condition to `200`, and it is quiet.
 
 **When you deploy the store in module 9,** you will probably see this warning once, because the servers are still starting. Plan again a few minutes later, and it is gone.
 

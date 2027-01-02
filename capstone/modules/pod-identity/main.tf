@@ -32,3 +32,14 @@ resource "aws_eks_pod_identity_association" "this" {
 
   depends_on = [aws_iam_role_policy_attachment.this]
 }
+
+# EKS needs a few seconds to pass the association on to the cluster. A pod that
+# starts earlier gets no credentials, and doesn't get them later either. AWS has
+# nothing we could ask, so this is a fixed wait.
+resource "time_sleep" "association" {
+  create_duration = "20s"
+
+  triggers = {
+    association_id = aws_eks_pod_identity_association.this.association_id
+  }
+}

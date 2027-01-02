@@ -210,7 +210,7 @@ resource "aws_acm_certificate_validation" "this" {
 
 You learn about the `provider` line in the next lecture. **Use the ARN from the waiter,** not from the certificate. Then everything that follows waits too. You see this one run if you set up [your own domain](optional-domain.md).
 
-**Need a wait that no resource offers?** Don't reach for a fixed sleep. Look for a waiter in the provider first, because it knows when the thing is really ready.
+**Need a wait that no resource offers?** Don't reach for a fixed sleep. Look for a waiter in the provider first, because it knows when the thing is really ready. Only if there is none, use `time_sleep`, and write down why. Our module [pod-identity](../capstone/modules/pod-identity/main.tf) has one.
 
 **Read more:** [kubernetes_ingress_v1](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/ingress_v1) · [aws_acm_certificate_validation](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/acm_certificate_validation) · [Timeouts](https://developer.hashicorp.com/terraform/language/resources/configure)
 

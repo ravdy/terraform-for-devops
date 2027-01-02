@@ -259,7 +259,9 @@ import {
 terraform plan -generate-config-out=generated.tf
 ```
 
-Tidy `generated.tf`. Usually the bucket's name is all you need:
+**This can end with errors,** for example about settings that don't go together. Don't worry. Terraform writes down every setting it finds, also ones that you would never set together. The file is there anyway, and it is only a draft.
+
+Tidy `generated.tf` until only what you need is left. Here it is the bucket's name:
 
 ```hcl
 resource "aws_s3_bucket" "legacy" {

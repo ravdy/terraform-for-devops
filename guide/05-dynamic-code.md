@@ -237,7 +237,7 @@ locals {
 `slice` takes the first `az_count` zones from the list. The filter leaves out special zones that you first have to switch on.
 
 ```bash
-terraform console
+terraform console -plan
 ```
 
 ```text
@@ -246,6 +246,8 @@ terraform console
 "TFCOURSE-DEV"
 > exit
 ```
+
+`-plan` lets the console read data sources, such as the list of zones. Without it you only see `(known after apply)`.
 
 You don't need to learn all the functions. Look them up when you need one.
 

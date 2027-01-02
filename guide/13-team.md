@@ -163,6 +163,12 @@ terraform apply -var='github_subject_prefix=repo:OWNER@OWNER_ID/REPO@REPO_ID'
 terraform output github_role_arns
 ```
 
+**If it says `EntityAlreadyExists`** for the OpenID Connect provider, another project in your account already signs in from GitHub. An account can have only one provider for it. Use that one, and add this to the command:
+
+```bash
+-var="github_provider_exists=true"
+```
+
 If you used the state bucket from module 4, this folder has no state yet, so it also creates a second, empty state bucket. You can ignore it.
 
 **Step 4. Set up GitHub.** In your repository's settings:
@@ -466,10 +472,10 @@ The control plane goes first, then the add-ons and the nodes, one node at a time
 **Your turn.** Open a pull request that breaks a rule. You need the pipeline from lecture 13.3:
 
 1. Make a branch called `public-database`.
-2. In `capstone/modules/database/main.tf`, change `publicly_accessible` to `true`.
+2. Make two changes: in `capstone/modules/database/main.tf`, change `publicly_accessible` to `true`, and in `capstone/infra/envs/dev.tfvars`, change `max` under `web_capacity` by one.
 3. Commit, push, and open a pull request.
 4. Open the failed check on GitHub. Which job stopped, and what does the message say?
-5. Undo the change on the same branch, and push again. When the checks are green, merge.
+5. Undo only `publicly_accessible` on the same branch, and push again. When the checks are green, merge.
 
 No AWS account or pipeline? Do step 2, and check a plan on your own computer, as in lecture 13.4. You need an account for the plan, but nothing is created.
 
@@ -481,6 +487,8 @@ No AWS account or pipeline? Do step 2, and check a plan on your own computer, as
 ```text
 FAIL - plan.json - main - module.database.aws_db_instance.this: a database must not be public
 ```
+
+Why the second change? If you undo everything, the pull request has no changes left in `capstone`, and GitHub starts no checks.
 
 The plan itself was fine for AWS. Only your company's rule stopped it.
 

@@ -262,11 +262,11 @@ terraform console
 
 ```bash
 cd capstone/platform    # from the top of the repository
-terraform apply -var-file=envs/dev.tfvars      # 15 to add
+terraform apply -var-file=envs/dev.tfvars      # 17 to add
 kubectl get deployment -n kube-system aws-load-balancer-controller    # READY 2/2
 ```
 
-If you didn't run `init` in lecture 10.1, do that first.
+If you didn't run `init` in lecture 10.1, do that first. An older video may show 15 to add. Since then, the module from lecture 10.3 waits 20 seconds after it connects a role, so that new pods always find their permissions. That wait is a resource of its own, and the module is used twice here.
 
 > The permissions of this program are in `lbc_iam_policy.json`, from the same release as the chart. When you upgrade one, upgrade both.
 
@@ -400,7 +400,7 @@ Two lines at the end of the Ingress prevent it. From [app.tf](../capstone/platfo
 
 ```bash
 cd capstone/platform    # from the top of the repository
-terraform state list | grep -i load        # only the controller, no load balancer
+terraform state list | grep -E 'lbc$|ingress'        # the controller and the Ingress, but no load balancer
 aws elbv2 describe-load-balancers --region us-east-1 --query "LoadBalancers[].LoadBalancerName" --output text
 terraform destroy -var-file=envs/dev.tfvars
 ```

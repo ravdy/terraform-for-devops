@@ -208,14 +208,14 @@ resource "aws_iam_instance_profile" "web" {
 **Step 3. Look at the JSON**
 
 ```bash
-terraform console
+terraform console -plan
 ```
 
 ```text
 > data.aws_iam_policy_document.ec2_assume.json
 ```
 
-If it says `(known after apply)`, look at it again after lecture 6.6.
+You see the JSON that AWS gets. `-plan` is needed because the policy document is a data source.
 
 **Read more:** [Policy document](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) · [aws_iam_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role)
 

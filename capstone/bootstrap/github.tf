@@ -15,8 +15,18 @@ variable "github_subject_prefix" {
   }
 }
 
+variable "github_provider_exists" {
+  description = "Set to true if this AWS account already has a sign-in provider for GitHub. An account can have only one."
+  type        = bool
+  default     = false
+}
+
 locals {
   github_enabled = var.github_subject_prefix != null
+  github_provider_arn = one(concat(
+    aws_iam_openid_connect_provider.github[*].arn,
+    data.aws_iam_openid_connect_provider.github[*].arn,
+  ))
 
   github_roles = local.github_enabled ? {
     plan = {
@@ -31,10 +41,17 @@ locals {
 }
 
 resource "aws_iam_openid_connect_provider" "github" {
-  count = local.github_enabled ? 1 : 0
+  count = local.github_enabled && !var.github_provider_exists ? 1 : 0
 
   url            = "https://token.actions.githubusercontent.com"
   client_id_list = ["sts.amazonaws.com"]
+}
+
+# Another project made it, so we only look it up.
+data "aws_iam_openid_connect_provider" "github" {
+  count = local.github_enabled && var.github_provider_exists ? 1 : 0
+
+  url = "https://token.actions.githubusercontent.com"
 }
 
 data "aws_iam_policy_document" "github_assume" {
@@ -45,7 +62,7 @@ data "aws_iam_policy_document" "github_assume" {
 
     principals {
       type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.github[0].arn]
+      identifiers = [local.github_provider_arn]
     }
 
     condition {
